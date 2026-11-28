@@ -22,10 +22,8 @@
             <DockPanel Margin="20,0">
                 <TextBlock Text="BibliaTV" Foreground="White" FontSize="25" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>                
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="&lt; Anterior" Width="90" Height="34" Margin="0,0,5,0" Background="#FF5252" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="PrevVerse_Click" ToolTip="Versículo anterior"/>
-                    <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,5,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="ProjectButton_Click" ToolTip="Abrir en segunda pantalla (HDMI)"/>
-                    <Button Content="Siguiente &gt;" Width="90" Height="34" Margin="0,0,12,0" Background="#FF5252" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="NextVerse_Click" ToolTip="Siguiente versículo"/>
-                    <TextBox x:Name="SearchBox" Width="220" Height="34" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar en la Biblia" KeyDown="SearchBox_KeyDown"/>                            
+                    <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,12,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="ProjectButton_Click" ToolTip="Abrir en segunda pantalla (HDMI)"/>
+                    <TextBox x:Name="SearchBox" Width="250" Height="34" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar en la Biblia" KeyDown="SearchBox_KeyDown"/>                            
                     <Button Content="Buscar" Width="85" Height="34" Margin="8,0,0,0" Background="White" Foreground="#1769D2" FontWeight="Bold" BorderThickness="0" Click="SearchButton_Click"/>
                 </StackPanel>
             </DockPanel>
@@ -33,8 +31,9 @@
 
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="220"/>
                 <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="240"/>
             </Grid.ColumnDefinitions>
 
             <!-- Panel Izquierdo: Libros -->
@@ -78,21 +77,28 @@
             </Grid>
 
             <!-- Panel Derecho: Previsualización -->
-            <Border Grid.Column="2" Width="380" Background="#1E1E1E" CornerRadius="8" Margin="10,18,20,18" BorderBrush="#333" BorderThickness="1">
-                <Grid Margin="20">
+            <Border Grid.Column="2" Background="#1E1E1E" CornerRadius="8" Margin="10,18,20,18" BorderBrush="#333" BorderThickness="1">
+                <Grid Margin="15">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     
-                    <TextBlock Grid.Row="0" Text="PREVISUALIZACIÓN" Foreground="#888" FontSize="11" FontWeight="Bold" Margin="0,0,0,15"/>
+                    <TextBlock Grid.Row="0" Text="PREVISUALIZACIÓN" Foreground="#888" FontSize="11" FontWeight="Bold" Margin="0,0,0,10"/>
                     
                     <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly">
-                        <TextBlock x:Name="PreviewVerseText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="32" LineHeight="45"/>
+                        <TextBlock x:Name="PreviewVerseText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="24" LineHeight="34"/>
                     </Viewbox>
                     
-                    <TextBlock Grid.Row="2" x:Name="PreviewCitationText" Foreground="#FFD700" FontSize="20" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,15,0,0"/>
+                    <TextBlock Grid.Row="2" x:Name="PreviewCitationText" Foreground="#FFD700" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,10,0,10"/>
+                    
+                    <!-- Controles manuales en la previsualización -->
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
+                        <Button Content="&lt;" Width="30" Height="24" Margin="0,0,10,0" Background="#333" Foreground="White" BorderThickness="0" Cursor="Cursors.Hand" Click="PrevVerse_Click" ToolTip="Anterior"/>
+                        <Button Content="&gt;" Width="30" Height="24" Background="#333" Foreground="White" BorderThickness="0" Cursor="Cursors.Hand" Click="NextVerse_Click" ToolTip="Siguiente"/>
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>                                                       

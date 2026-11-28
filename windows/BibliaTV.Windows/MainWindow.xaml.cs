@@ -339,11 +339,9 @@ namespace BibliaTV.Windows
             string numero = item.VerseNumbers != null && item.VerseNumbers.Count > 0 ? item.VerseNumbers[0].ToString() : "";
             string cita = libro.Human + " " + _currentChapter + ":" + numero;
 
-            // Actualizar Previsualización en la ventana principal
             PreviewVerseText.Text = texto;
             PreviewCitationText.Text = cita;
 
-            // Actualizar Pantalla de Proyección Externa
             if (_projectionWindow != null && _projectionWindow.IsLoaded)
             {
                 _projectionWindow.UpdateVerse(texto, cita);
