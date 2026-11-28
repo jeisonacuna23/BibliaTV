@@ -15,6 +15,7 @@ namespace BibliaTV.Windows
     {
         private List<BibliaLibro> libros = new List<BibliaLibro>();
         private int _currentChapter = 1;
+        private ProjectionWindow _projectionWindow;
 
         public MainWindow()
         {
@@ -53,22 +54,36 @@ namespace BibliaTV.Windows
             if (libro == null || libro.Chapters == null) return;
 
             ChaptersPanel.Children.Clear();
+
+            // Título al lado de los botones
+            TextBlock titleBlock = new TextBlock
+            {
+                Text = libro.Human,
+                Foreground = new SolidColorBrush(Color.FromRgb(23, 43, 77)),
+                FontSize = 18,
+                FontWeight = FontWeights.SemiBold,
+                Margin = new Thickness(0, 0, 15, 8),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            ChaptersPanel.Children.Add(titleBlock);
+
             for (int i = 1; i <= libro.Chapters.Count; i++)
             {
                 Button btn = new Button
                 {
                     Content = i.ToString(),
                     Tag = i,
-                    MinWidth = 36,
-                    Height = 36,
-                    Margin = new Thickness(2),
+                    MinWidth = 26,
+                    Height = 26,
+                    Margin = new Thickness(1),
                     Background = Brushes.White,
                     Foreground = new SolidColorBrush(Color.FromRgb(23, 105, 210)),
                     BorderBrush = new SolidColorBrush(Color.FromRgb(215, 230, 250)),
                     BorderThickness = new Thickness(1),
                     Cursor = Cursors.Hand,
                     FontWeight = FontWeights.SemiBold,
-                    FontSize = 14
+                    FontSize = 12,
+                    Padding = new Thickness(0)
                 };
                 btn.Click += ChapterButton_Click;
                 ChaptersPanel.Children.Add(btn);
@@ -94,9 +109,8 @@ namespace BibliaTV.Windows
         {
             foreach (UIElement child in ChaptersPanel.Children)
             {
-                if (child is Button btn)
+                if (child is Button btn && btn.Tag is int cap)
                 {
-                    int cap = (int)btn.Tag;
                     if (cap == _currentChapter)
                     {
                         btn.Background = new SolidColorBrush(Color.FromRgb(23, 105, 210));
@@ -118,10 +132,12 @@ namespace BibliaTV.Windows
             BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
             if (libro == null || _currentChapter < 1 || _currentChapter > libro.Chapters.Count) return;                                           
 
-            CurrentLocation.Text = libro.Human + " " + _currentChapter;              
+            string loc = libro.Human + " " + _currentChapter;              
             ContentPanel.Children.Clear();
 
-            foreach (BibliaItem item in libro.Chapters[_currentChapter - 1])
+            List<BibliaItem> items = libro.Chapters[_currentChapter - 1];
+
+            foreach (BibliaItem item in items)
             {                                                                     
                 if (item.Type != null && item.Type.StartsWith("heading"))
                 {
@@ -165,9 +181,13 @@ namespace BibliaTV.Windows
                     }
 
                     verse.Inlines.Add(new System.Windows.Documents.Run(texto));
-
                     ContentPanel.Children.Add(verse);
                 }
+            }
+
+            if (_projectionWindow != null && _projectionWindow.IsLoaded)
+            {
+                _projectionWindow.UpdateContent(loc, items);
             }
         }
 
@@ -176,20 +196,12 @@ namespace BibliaTV.Windows
             return lineas == null ? "" : string.Join("\n", lineas);
         }
                                                                           
-        private void SearchButton_Click(object sender, RoutedEventArgs e)
-        {
-            SearchBible();
-        }                                                         
-        
-        private void SearchBox_KeyDown(object sender, KeyEventArgs e)
-        {                                                                     
-            if (e.Key == Key.Enter) SearchBible();
-        }
+        private void SearchButton_Click(object sender, RoutedEventArgs e) { SearchBible(); }                                                         
+        private void SearchBox_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) SearchBible(); }
 
         private void SearchBible()
         {
             string consulta = SearchBox.Text.Trim();
-
             if (consulta.Length < 2)
             {
                 MessageBox.Show("Escribe al menos dos caracteres para buscar.", "Búsqueda", MessageBoxButton.OK, MessageBoxImage.Information);                                                               
@@ -197,8 +209,6 @@ namespace BibliaTV.Windows
             }
 
             ContentPanel.Children.Clear();
-            CurrentLocation.Text = "Resultados de búsqueda";
-
             TextBlock titulo = new TextBlock
             {
                 Text = "Buscando: " + consulta,
@@ -220,11 +230,9 @@ namespace BibliaTV.Windows
                     {                                                                     
                         if (item.Type != "verse") continue;                             
                         string texto = UnirLineas(item.Lines);
-
                         if (texto.IndexOf(consulta, StringComparison.OrdinalIgnoreCase) < 0) continue;
                                                                                           
                         encontrados++;
-                                                                                          
                         if (encontrados > maxResultados) continue;
                                                                                           
                         int numero = item.VerseNumbers != null && item.VerseNumbers.Count > 0 ? item.VerseNumbers[0] : 0;
@@ -255,7 +263,6 @@ namespace BibliaTV.Windows
                 Foreground = Brushes.Gray,
                 Margin = new Thickness(0, 0, 0, 12)                           
             };
-                                                                              
             ContentPanel.Children.Insert(1, total);
         }                                                         
         
@@ -274,6 +281,41 @@ namespace BibliaTV.Windows
             _currentChapter = capitulo;
             UpdateChapterButtonsStyle();
             RenderChapter();
+        }
+
+        private void ProjectButton_Click(object sender, RoutedEventArgs e)
+        {
+            BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
+            if (libro == null) return;
+
+            if (_projectionWindow == null || !_projectionWindow.IsLoaded)
+            {
+                _projectionWindow = new ProjectionWindow();
+                
+                // Detectar segunda pantalla
+                var screens = System.Windows.Forms.Screen.AllScreens;
+                if (screens.Length > 1)
+                {
+                    var secondary = screens.FirstOrDefault(s => !s.Primary);
+                    if (secondary != null)
+                    {
+                        _projectionWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                        _projectionWindow.Left = secondary.Bounds.Left;
+                        _projectionWindow.Top = secondary.Bounds.Top;
+                        _projectionWindow.Width = secondary.Bounds.Width;
+                        _projectionWindow.Height = secondary.Bounds.Height;
+                        _projectionWindow.WindowState = WindowState.Maximized;
+                    }
+                }
+                _projectionWindow.Show();
+            }
+            else
+            {
+                _projectionWindow.Activate();
+            }
+
+            string loc = libro.Human + " " + _currentChapter;
+            _projectionWindow.UpdateContent(loc, libro.Chapters[_currentChapter - 1]);
         }
     }
 }

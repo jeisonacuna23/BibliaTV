@@ -5,6 +5,7 @@
     <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
     <ProjectGuid>{A1C8D710-3D4B-4C2A-9F50-7A4B6C2D8101}</ProjectGuid>
     <OutputType>WinExe</OutputType>
+    <ApplicationIcon>bibliatv-logo.ico</ApplicationIcon>
     <RootNamespace>BibliaTV.Windows</RootNamespace>
     <AssemblyName>BibliaTV.Windows</AssemblyName>
     <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
@@ -40,6 +41,7 @@
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Xaml" />
+    <Reference Include="System.Windows.Forms" />
   </ItemGroup>
 
   <ItemGroup>
@@ -52,10 +54,19 @@
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
 
+    <Page Include="ProjectionWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
     </Page>
+
+    <Compile Include="ProjectionWindow.xaml.cs">
+      <DependentUpon>ProjectionWindow.xaml</DependentUpon>
+    </Compile>
 
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
@@ -72,4 +83,7 @@
 
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 
+  <ItemGroup>
+    <Resource Include="bibliatv-logo.png" />
+  </ItemGroup>
 </Project>

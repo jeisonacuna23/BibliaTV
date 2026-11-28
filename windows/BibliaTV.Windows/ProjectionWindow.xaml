@@ -1,0 +1,12 @@
+<Window x:Class="BibliaTV.Windows.ProjectionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="BibliaTV - Proyección"
+        WindowStyle="None" WindowState="Maximized"
+        Background="Black">
+    <Grid Margin="80,60,80,60">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="ProjectionContent"/>
+        </ScrollViewer>
+    </Grid>
+</Window>
