@@ -9,7 +9,8 @@
         WindowState="Maximized"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
-        Background="#F2F7FF">
+        Background="#F2F7FF"
+        KeyDown="Window_KeyDown">
 
     <Grid>
         <Grid.RowDefinitions>
@@ -21,8 +22,10 @@
             <DockPanel Margin="20,0">
                 <TextBlock Text="BibliaTV" Foreground="White" FontSize="25" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>                
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,12,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="ProjectButton_Click" ToolTip="Proyectar en segunda pantalla (HDMI)"/>
-                    <TextBox x:Name="SearchBox" Width="280" Height="34" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar en la Biblia" KeyDown="SearchBox_KeyDown"/>                            
+                    <Button Content="&lt; Anterior" Width="90" Height="34" Margin="0,0,5,0" Background="#FF5252" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="PrevVerse_Click" ToolTip="Proyectar versículo anterior"/>
+                    <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,5,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="ProjectButton_Click" ToolTip="Proyectar en segunda pantalla (HDMI)"/>
+                    <Button Content="Siguiente &gt;" Width="90" Height="34" Margin="0,0,12,0" Background="#FF5252" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="NextVerse_Click" ToolTip="Proyectar siguiente versículo"/>
+                    <TextBox x:Name="SearchBox" Width="250" Height="34" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar en la Biblia" KeyDown="SearchBox_KeyDown"/>                            
                     <Button Content="Buscar" Width="85" Height="34" Margin="8,0,0,0" Background="White" Foreground="#1769D2" FontWeight="Bold" BorderThickness="0" Click="SearchButton_Click"/>
                 </StackPanel>
             </DockPanel>

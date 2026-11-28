@@ -15,7 +15,9 @@ namespace BibliaTV.Windows
     {
         private List<BibliaLibro> libros = new List<BibliaLibro>();
         private int _currentChapter = 1;
+        private int _currentVerseIndex = 0;
         private ProjectionWindow _projectionWindow;
+        private List<BibliaItem> _currentVerses = new List<BibliaItem>();
 
         public MainWindow()
         {
@@ -54,8 +56,6 @@ namespace BibliaTV.Windows
             if (libro == null || libro.Chapters == null) return;
 
             ChaptersPanel.Children.Clear();
-
-            // Título al lado de los botones
             TextBlock titleBlock = new TextBlock
             {
                 Text = libro.Human,
@@ -90,6 +90,7 @@ namespace BibliaTV.Windows
             }
 
             _currentChapter = 1;
+            _currentVerseIndex = 0;
             UpdateChapterButtonsStyle();
             RenderChapter();
         }
@@ -100,6 +101,7 @@ namespace BibliaTV.Windows
             if (btn != null && btn.Tag is int cap)
             {
                 _currentChapter = cap;
+                _currentVerseIndex = 0;
                 UpdateChapterButtonsStyle();
                 RenderChapter();
             }
@@ -132,12 +134,10 @@ namespace BibliaTV.Windows
             BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
             if (libro == null || _currentChapter < 1 || _currentChapter > libro.Chapters.Count) return;                                           
 
-            string loc = libro.Human + " " + _currentChapter;              
             ContentPanel.Children.Clear();
+            _currentVerses.Clear();
 
-            List<BibliaItem> items = libro.Chapters[_currentChapter - 1];
-
-            foreach (BibliaItem item in items)
+            foreach (BibliaItem item in libro.Chapters[_currentChapter - 1])
             {                                                                     
                 if (item.Type != null && item.Type.StartsWith("heading"))
                 {
@@ -158,6 +158,8 @@ namespace BibliaTV.Windows
                 }
                 else if (item.Type == "verse")
                 {
+                    _currentVerses.Add(item);
+                    
                     string texto = UnirLineas(item.Lines);                            
                     string numero = item.VerseNumbers != null && item.VerseNumbers.Count > 0
                         ? string.Join(",", item.VerseNumbers)
@@ -169,7 +171,10 @@ namespace BibliaTV.Windows
                         Foreground = new SolidColorBrush(Color.FromRgb(23, 43, 77)),
                         TextWrapping = TextWrapping.Wrap,                                 
                         LineHeight = 25,
-                        Margin = new Thickness(0, 3, 0, 9)
+                        Margin = new Thickness(0, 3, 0, 9),
+                        Cursor = Cursors.Hand,
+                        Background = Brushes.Transparent,
+                        Padding = new Thickness(2)
                     };                                            
                     if (!string.IsNullOrEmpty(numero))
                     {
@@ -181,13 +186,16 @@ namespace BibliaTV.Windows
                     }
 
                     verse.Inlines.Add(new System.Windows.Documents.Run(texto));
+                    
+                    // Al hacer clic en un versículo, se proyecta ese versículo
+                    verse.MouseLeftButtonDown += (s, e) =>
+                    {
+                        _currentVerseIndex = _currentVerses.IndexOf(item);
+                        ProjectCurrentVerse();
+                    };
+
                     ContentPanel.Children.Add(verse);
                 }
-            }
-
-            if (_projectionWindow != null && _projectionWindow.IsLoaded)
-            {
-                _projectionWindow.UpdateContent(loc, items);
             }
         }
 
@@ -247,7 +255,7 @@ namespace BibliaTV.Windows
                             Margin = new Thickness(0, 0, 0, 7),
                             Cursor = Cursors.Hand,                                            
                             Content = libro.Human + " " + (c + 1) + ":" + numero + "\n" + texto,                            
-                            Tag = new object[] { libro, c + 1 }
+                            Tag = new object[] { libro, c + 1, item }
                         };
 
                         resultado.Click += SearchResult_Click;
@@ -276,23 +284,32 @@ namespace BibliaTV.Windows
                                                                               
             BibliaLibro libro = datos[0] as BibliaLibro;
             int capitulo = (int)datos[1];                         
-            
+            BibliaItem verso = datos[2] as BibliaItem;
+
             BooksList.SelectedItem = libro;
             _currentChapter = capitulo;
             UpdateChapterButtonsStyle();
             RenderChapter();
+
+            _currentVerseIndex = _currentVerses.IndexOf(verso);
+            ProjectCurrentVerse();
         }
 
         private void ProjectButton_Click(object sender, RoutedEventArgs e)
         {
+            ProjectCurrentVerse();
+        }
+
+        private void ProjectCurrentVerse()
+        {
             BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
-            if (libro == null) return;
+            if (libro == null || _currentVerseIndex < 0 || _currentVerseIndex >= _currentVerses.Count) return;
+
+            BibliaItem item = _currentVerses[_currentVerseIndex];
 
             if (_projectionWindow == null || !_projectionWindow.IsLoaded)
             {
                 _projectionWindow = new ProjectionWindow();
-                
-                // Detectar segunda pantalla
                 var screens = System.Windows.Forms.Screen.AllScreens;
                 if (screens.Length > 1)
                 {
@@ -314,8 +331,41 @@ namespace BibliaTV.Windows
                 _projectionWindow.Activate();
             }
 
-            string loc = libro.Human + " " + _currentChapter;
-            _projectionWindow.UpdateContent(loc, libro.Chapters[_currentChapter - 1]);
+            string loc = libro.Human + " " + _currentChapter + ":" + (item.VerseNumbers != null && item.VerseNumbers.Count > 0 ? item.VerseNumbers[0].ToString() : "");
+            _projectionWindow.UpdateVerse(loc, item);
+        }
+
+        private void NextVerse_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentVerseIndex < _currentVerses.Count - 1)
+            {
+                _currentVerseIndex++;
+                ProjectCurrentVerse();
+            }
+        }
+
+        private void PrevVerse_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentVerseIndex > 0)
+            {
+                _currentVerseIndex--;
+                ProjectCurrentVerse();
+            }
+        }
+
+        // Atajos de teclado para el modo presentador
+        private void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Right || e.Key == Key.Down || e.Key == Key.PageDown || e.Key == Key.Space)
+            {
+                NextVerse_Click(null, null);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Left || e.Key == Key.Up || e.Key == Key.PageUp)
+            {
+                PrevVerse_Click(null, null);
+                e.Handled = true;
+            }
         }
     }
 }
