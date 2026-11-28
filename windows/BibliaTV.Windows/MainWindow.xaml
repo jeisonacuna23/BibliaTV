@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="BibliaTV"
         Icon="bibliatv-logo.png"
-        Width="1100" Height="700"
-        MinWidth="850" MinHeight="500"
+        Width="1200" Height="700"
+        MinWidth="950" MinHeight="500"
         WindowStartupLocation="CenterScreen"
         WindowState="Maximized"
         UseLayoutRounding="True"
@@ -22,10 +22,10 @@
             <DockPanel Margin="20,0">
                 <TextBlock Text="BibliaTV" Foreground="White" FontSize="25" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>                
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="&lt; Anterior" Width="90" Height="34" Margin="0,0,5,0" Background="#FF5252" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="PrevVerse_Click" ToolTip="Proyectar versículo anterior"/>
-                    <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,5,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="ProjectButton_Click" ToolTip="Proyectar en segunda pantalla (HDMI)"/>
-                    <Button Content="Siguiente &gt;" Width="90" Height="34" Margin="0,0,12,0" Background="#FF5252" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="NextVerse_Click" ToolTip="Proyectar siguiente versículo"/>
-                    <TextBox x:Name="SearchBox" Width="250" Height="34" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar en la Biblia" KeyDown="SearchBox_KeyDown"/>                            
+                    <Button Content="&lt; Anterior" Width="90" Height="34" Margin="0,0,5,0" Background="#FF5252" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="PrevVerse_Click" ToolTip="Versículo anterior"/>
+                    <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,5,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="ProjectButton_Click" ToolTip="Abrir en segunda pantalla (HDMI)"/>
+                    <Button Content="Siguiente &gt;" Width="90" Height="34" Margin="0,0,12,0" Background="#FF5252" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="NextVerse_Click" ToolTip="Siguiente versículo"/>
+                    <TextBox x:Name="SearchBox" Width="220" Height="34" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar en la Biblia" KeyDown="SearchBox_KeyDown"/>                            
                     <Button Content="Buscar" Width="85" Height="34" Margin="8,0,0,0" Background="White" Foreground="#1769D2" FontWeight="Bold" BorderThickness="0" Click="SearchButton_Click"/>
                 </StackPanel>
             </DockPanel>
@@ -37,6 +37,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
+            <!-- Panel Izquierdo: Libros -->
             <Border Grid.Column="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="0,0,1,0">                                    
                 <DockPanel Margin="14">
                     <TextBlock DockPanel.Dock="Top" Text="LIBROS DE LA BIBLIA" Foreground="#1769D2" FontWeight="Bold" FontSize="13" Margin="4,5,4,12"/>
@@ -53,7 +54,8 @@
                 </DockPanel>
             </Border>
 
-            <Grid Grid.Column="1" Margin="24,18,24,18">                           
+            <!-- Panel Central: Lectura y Capítulos -->
+            <Grid Grid.Column="1" Margin="20,18,10,18">                           
                 <Grid.RowDefinitions>                                                 
                     <RowDefinition Height="Auto"/>                                    
                     <RowDefinition Height="*"/>
@@ -62,19 +64,37 @@
                 <Border Grid.Row="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="LECTURA BÍBLICA" Foreground="#1769D2" FontSize="12" FontWeight="Bold"/>
-                        
                         <ScrollViewer MaxHeight="95" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
                             <WrapPanel x:Name="ChaptersPanel" Orientation="Horizontal" VerticalAlignment="Center"/>
                         </ScrollViewer>
                     </StackPanel>
                 </Border>
                                                                                   
-                <Border Grid.Row="1" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="24">
+                <Border Grid.Row="1" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="20">
                     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel x:Name="ContentPanel"/>
                     </ScrollViewer>
                 </Border>
             </Grid>
+
+            <!-- Panel Derecho: Previsualización -->
+            <Border Grid.Column="2" Width="380" Background="#1E1E1E" CornerRadius="8" Margin="10,18,20,18" BorderBrush="#333" BorderThickness="1">
+                <Grid Margin="20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    
+                    <TextBlock Grid.Row="0" Text="PREVISUALIZACIÓN" Foreground="#888" FontSize="11" FontWeight="Bold" Margin="0,0,0,15"/>
+                    
+                    <Viewbox Grid.Row="1" Stretch="Uniform" StretchDirection="DownOnly">
+                        <TextBlock x:Name="PreviewVerseText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="32" LineHeight="45"/>
+                    </Viewbox>
+                    
+                    <TextBlock Grid.Row="2" x:Name="PreviewCitationText" Foreground="#FFD700" FontSize="20" FontWeight="Bold" HorizontalAlignment="Right" Margin="0,15,0,0"/>
+                </Grid>
+            </Border>
         </Grid>                                                       
     </Grid>
 </Window>

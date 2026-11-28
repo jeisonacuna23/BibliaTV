@@ -93,6 +93,7 @@ namespace BibliaTV.Windows
             _currentVerseIndex = 0;
             UpdateChapterButtonsStyle();
             RenderChapter();
+            UpdatePresentationData();
         }
 
         private void ChapterButton_Click(object sender, RoutedEventArgs e)
@@ -104,6 +105,7 @@ namespace BibliaTV.Windows
                 _currentVerseIndex = 0;
                 UpdateChapterButtonsStyle();
                 RenderChapter();
+                UpdatePresentationData();
             }
         }
 
@@ -187,11 +189,10 @@ namespace BibliaTV.Windows
 
                     verse.Inlines.Add(new System.Windows.Documents.Run(texto));
                     
-                    // Al hacer clic en un versículo, se proyecta ese versículo
                     verse.MouseLeftButtonDown += (s, e) =>
                     {
                         _currentVerseIndex = _currentVerses.IndexOf(item);
-                        ProjectCurrentVerse();
+                        UpdatePresentationData();
                     };
 
                     ContentPanel.Children.Add(verse);
@@ -292,21 +293,17 @@ namespace BibliaTV.Windows
             RenderChapter();
 
             _currentVerseIndex = _currentVerses.IndexOf(verso);
-            ProjectCurrentVerse();
+            UpdatePresentationData();
         }
 
         private void ProjectButton_Click(object sender, RoutedEventArgs e)
         {
-            ProjectCurrentVerse();
+            OpenProjectionWindow();
+            UpdatePresentationData();
         }
 
-        private void ProjectCurrentVerse()
+        private void OpenProjectionWindow()
         {
-            BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
-            if (libro == null || _currentVerseIndex < 0 || _currentVerseIndex >= _currentVerses.Count) return;
-
-            BibliaItem item = _currentVerses[_currentVerseIndex];
-
             if (_projectionWindow == null || !_projectionWindow.IsLoaded)
             {
                 _projectionWindow = new ProjectionWindow();
@@ -330,9 +327,27 @@ namespace BibliaTV.Windows
             {
                 _projectionWindow.Activate();
             }
+        }
 
-            string loc = libro.Human + " " + _currentChapter + ":" + (item.VerseNumbers != null && item.VerseNumbers.Count > 0 ? item.VerseNumbers[0].ToString() : "");
-            _projectionWindow.UpdateVerse(loc, item);
+        private void UpdatePresentationData()
+        {
+            BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
+            if (libro == null || _currentVerseIndex < 0 || _currentVerseIndex >= _currentVerses.Count) return;
+
+            BibliaItem item = _currentVerses[_currentVerseIndex];
+            string texto = item.Lines != null ? string.Join(" ", item.Lines) : "";
+            string numero = item.VerseNumbers != null && item.VerseNumbers.Count > 0 ? item.VerseNumbers[0].ToString() : "";
+            string cita = libro.Human + " " + _currentChapter + ":" + numero;
+
+            // Actualizar Previsualización en la ventana principal
+            PreviewVerseText.Text = texto;
+            PreviewCitationText.Text = cita;
+
+            // Actualizar Pantalla de Proyección Externa
+            if (_projectionWindow != null && _projectionWindow.IsLoaded)
+            {
+                _projectionWindow.UpdateVerse(texto, cita);
+            }
         }
 
         private void NextVerse_Click(object sender, RoutedEventArgs e)
@@ -340,7 +355,7 @@ namespace BibliaTV.Windows
             if (_currentVerseIndex < _currentVerses.Count - 1)
             {
                 _currentVerseIndex++;
-                ProjectCurrentVerse();
+                UpdatePresentationData();
             }
         }
 
@@ -349,11 +364,10 @@ namespace BibliaTV.Windows
             if (_currentVerseIndex > 0)
             {
                 _currentVerseIndex--;
-                ProjectCurrentVerse();
+                UpdatePresentationData();
             }
         }
 
-        // Atajos de teclado para el modo presentador
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Right || e.Key == Key.Down || e.Key == Key.PageDown || e.Key == Key.Space)
