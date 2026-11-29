@@ -91,17 +91,18 @@
                     <Border Grid.Row="1" BorderBrush="#CCC" BorderThickness="1" Background="Black">
                         <Viewbox Stretch="Uniform">
                             <Grid Width="1920" Height="1080">
-                                <Grid Margin="120,100,120,100">
+                                <Grid Margin="100,80,100,80">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="*"/>
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
                                     
-                                    <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="DownOnly">
-                                        <TextBlock x:Name="PreviewVerseText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
+                                    <!-- El Viewbox sin 'DownOnly' permite que el texto crezca hasta llenar la pantalla -->
+                                    <Viewbox Grid.Row="0" Stretch="Uniform">
+                                        <TextBlock x:Name="PreviewVerseText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="120" LineHeight="160"/>
                                     </Viewbox>
                                     
-                                    <TextBlock Grid.Row="1" x:Name="PreviewCitationText" Foreground="#FFD700" FontSize="60" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
+                                    <TextBlock Grid.Row="1" x:Name="PreviewCitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
                                 </Grid>
                             </Grid>
                         </Viewbox>

@@ -7,17 +7,18 @@
     <!-- El Viewbox asegura que el lienzo 16:9 se adapte perfectamente a la pantalla -->
     <Viewbox Stretch="Uniform">
         <Grid Width="1920" Height="1080" Background="Black">
-            <Grid Margin="120,100,120,100">
+            <Grid Margin="100,80,100,80">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 
-                <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="DownOnly">
-                    <TextBlock x:Name="VerseText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
+                <!-- El texto crecerá automáticamente para llenar el espacio -->
+                <Viewbox Grid.Row="0" Stretch="Uniform">
+                    <TextBlock x:Name="VerseText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="120" LineHeight="160"/>
                 </Viewbox>
                 
-                <TextBlock Grid.Row="1" x:Name="CitationText" Foreground="#FFD700" FontSize="60" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
+                <TextBlock Grid.Row="1" x:Name="CitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
             </Grid>
         </Grid>
     </Viewbox>
