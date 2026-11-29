@@ -96,8 +96,8 @@
                     
                     <!-- Controles manuales en la previsualización -->
                     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,0">
-                        <Button Content="&lt;" Width="30" Height="24" Margin="0,0,10,0" Background="#333" Foreground="White" BorderThickness="0" Cursor="Cursors.Hand" Click="PrevVerse_Click" ToolTip="Anterior"/>
-                        <Button Content="&gt;" Width="30" Height="24" Background="#333" Foreground="White" BorderThickness="0" Cursor="Cursors.Hand" Click="NextVerse_Click" ToolTip="Siguiente"/>
+                        <Button Content="&lt;" Width="30" Height="24" Margin="0,0,10,0" Background="#333" Foreground="White" BorderThickness="0" Cursor="Hand" Click="PrevVerse_Click" ToolTip="Anterior"/>
+                        <Button Content="&gt;" Width="30" Height="24" Background="#333" Foreground="White" BorderThickness="0" Cursor="Hand" Click="NextVerse_Click" ToolTip="Siguiente"/>
                     </StackPanel>
                 </Grid>
             </Border>
