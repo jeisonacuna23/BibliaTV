@@ -21,14 +21,15 @@ namespace BibliaTV.Windows
         public void ApplySettings()
         {
             string fontName = ProjectionSettings.FontName;
-            if (fontName.Contains("Atkinson")) VerseText.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Atkinson Hyperlegible");
-            else if (fontName.Contains("Roboto")) VerseText.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Roboto");
-            else if (fontName.Contains("Lato")) VerseText.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Lato");
-            else VerseText.FontFamily = new FontFamily(fontName);
+            FontFamily family = new FontFamily("Arial");
             
-            VerseText.FontWeight = FontWeights.Bold;
-            CitationText.FontFamily = VerseText.FontFamily;
-            CitationText.FontWeight = FontWeights.Bold;
+            if (fontName.Contains("Atkinson")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Atkinson Hyperlegible");
+            else if (fontName.Contains("Roboto")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Roboto");
+            else if (fontName.Contains("Lato")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Lato");
+            else family = new FontFamily(fontName);
+            
+            VerseText.FontFamily = family;
+            CitationText.FontFamily = family;
 
             VerseText.Foreground = ProjectionSettings.TextColor;
             VerseText.TextAlignment = ProjectionSettings.Alignment;
