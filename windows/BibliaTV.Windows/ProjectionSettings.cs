@@ -10,10 +10,11 @@ namespace BibliaTV.Windows
         public static string FontName = "Arial";
         public static Brush TextColor = Brushes.White;
         public static TextAlignment Alignment = TextAlignment.Center;
+        public static string BackgroundImagePath = "";
 
         private static string ConfigPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.txt");
 
-        public static void ApplySettings(string font, string color, string align)
+        public static void ApplySettings(string font, string color, string align, string bgPath)
         {
             FontName = font;
             if (color == "Blanco") TextColor = Brushes.White;
@@ -27,6 +28,7 @@ namespace BibliaTV.Windows
             else if (align == "Derecha") Alignment = TextAlignment.Right;
             else if (align == "Justificado") Alignment = TextAlignment.Justify;
 
+            BackgroundImagePath = bgPath;
             Save();
         }
 
@@ -34,8 +36,7 @@ namespace BibliaTV.Windows
         {
             try
             {
-                // Guardar en un simple txt separado por "|"
-                File.WriteAllText(ConfigPath, FontName + "|" + GetColorName(TextColor) + "|" + GetAlignName(Alignment));
+                File.WriteAllText(ConfigPath, FontName + "|" + GetColorName(TextColor) + "|" + GetAlignName(Alignment) + "|" + BackgroundImagePath);
             }
             catch { }
         }
@@ -47,9 +48,9 @@ namespace BibliaTV.Windows
                 if (File.Exists(ConfigPath))
                 {
                     string[] parts = File.ReadAllText(ConfigPath).Split('|');
-                    if (parts.Length == 3)
+                    if (parts.Length >= 3)
                     {
-                        ApplySettings(parts[0], parts[1], parts[2]);
+                        ApplySettings(parts[0], parts[1], parts[2], parts.Length > 3 ? parts[3] : "");
                     }
                 }
             }

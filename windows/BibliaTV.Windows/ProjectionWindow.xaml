@@ -6,6 +6,9 @@
         Background="Black">
     <Viewbox Stretch="Uniform">
         <Grid Width="1920" Height="1080" Background="Black">
+            <!-- Imagen de fondo -->
+            <Image x:Name="BgImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+            
             <Grid Margin="100,80,100,80">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>

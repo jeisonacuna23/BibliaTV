@@ -1,11 +1,14 @@
 <Window x:Class="BibliaTV.Windows.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Ajustes de Proyección" Height="450" Width="400"
+        Title="Ajustes de Proyección" Height="520" Width="400"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         Background="#F2F7FF">
     <Grid Margin="20">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -17,16 +20,17 @@
 
         <TextBlock Grid.Row="0" Text="Fuente:" FontWeight="Bold" Margin="0,10,0,5"/>
         <ComboBox Grid.Row="1" x:Name="FontCombo" Height="30" Margin="0,0,0,10">
-            <ComboBoxItem Content="Atkinson Hyperlegible (Bold)" IsSelected="True"/>
+            <ComboBoxItem Content="Atkinson Hyperlegible (Bold)"/>
             <ComboBoxItem Content="Roboto (Bold)"/>
             <ComboBoxItem Content="Lato (Bold)"/>
+            <ComboBoxItem Content="Nunito (Bold)"/>
             <ComboBoxItem Content="Arial (Bold)"/>
             <ComboBoxItem Content="Segoe UI (Bold)"/>
         </ComboBox>
 
         <TextBlock Grid.Row="2" Text="Color de Texto:" FontWeight="Bold" Margin="0,10,0,5"/>
         <ComboBox Grid.Row="3" x:Name="ColorCombo" Height="30" Margin="0,0,0,10">
-            <ComboBoxItem Content="Blanco" IsSelected="True"/>
+            <ComboBoxItem Content="Blanco"/>
             <ComboBoxItem Content="Amarillo"/>
             <ComboBoxItem Content="Verde Claro"/>
             <ComboBoxItem Content="Naranja"/>
@@ -35,12 +39,18 @@
 
         <TextBlock Grid.Row="4" Text="Alineación:" FontWeight="Bold" Margin="0,10,0,5"/>
         <ComboBox Grid.Row="5" x:Name="AlignCombo" Height="30" Margin="0,0,0,10">
-            <ComboBoxItem Content="Centro" IsSelected="True"/>
+            <ComboBoxItem Content="Centro"/>
             <ComboBoxItem Content="Izquierda"/>
             <ComboBoxItem Content="Derecha"/>
             <ComboBoxItem Content="Justificado"/>
         </ComboBox>
 
-        <Button Grid.Row="6" Content="Guardar Ajustes" Height="40" VerticalAlignment="Bottom" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="Save_Click"/>
+        <TextBlock Grid.Row="6" Text="Fondo Personalizado (Imagen):" FontWeight="Bold" Margin="0,10,0,5"/>
+        <StackPanel Grid.Row="7" Orientation="Horizontal" Margin="0,0,0,15">
+            <Button Content="Seleccionar Imagen" Width="150" Height="30" Background="#E0E0E0" Cursor="Hand" Click="SelectBg_Click"/>
+            <TextBlock x:Name="BgPathText" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray" Text="Ninguna"/>
+        </StackPanel>
+
+        <Button Grid.Row="9" Content="Guardar Ajustes" Height="40" VerticalAlignment="Bottom" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="Save_Click"/>
     </Grid>
 </Window>

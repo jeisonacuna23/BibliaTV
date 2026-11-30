@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace BibliaTV.Windows
 {
@@ -43,7 +44,7 @@ namespace BibliaTV.Windows
 
                 BooksList.ItemsSource = libros;
                 BooksList.DisplayMemberPath = "Human";
-
+                
                 if (libros.Count > 0)
                     BooksList.SelectedIndex = 0;
             }
@@ -62,6 +63,7 @@ namespace BibliaTV.Windows
             if (!_isUpdatingQuickSearch) {
                 _isUpdatingQuickSearch = true;
                 QuickBook.Text = libro.Human;
+                QuickBook.ItemsSource = new List<BibliaLibro> { libro };
                 QuickChapter.Text = "1";
                 QuickVerse.Text = "1";
                 _isUpdatingQuickSearch = false;
@@ -321,7 +323,7 @@ namespace BibliaTV.Windows
             UpdatePresentationData();
         }
 
-        // --- Buscador Rápido (Tiempo Real) ---
+        // --- Buscador Rápido y Texto Libre ---
         private void OnlyNumbers_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             if (!char.IsDigit(e.Text, e.Text.Length - 1))
@@ -331,60 +333,84 @@ namespace BibliaTV.Windows
         private void QuickBook_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (_isUpdatingQuickSearch) return;
-            
+
             string txt = QuickBook.Text.ToLower();
-            var match = libros.FirstOrDefault(l => l.Human.ToLower().StartsWith(txt));
-            if (match != null && match != _activeBook)
+            if (string.IsNullOrWhiteSpace(txt)) 
             {
-                BooksList.SelectedItem = match;
+                QuickBook.ItemsSource = libros;
+                return;
+            }
+
+            var filtered = libros.Where(l => l.Human.ToLower().Contains(txt)).ToList();
+            QuickBook.ItemsSource = filtered;
+            QuickBook.IsDropDownOpen = true;
+        }
+
+        private void QuickBook_DropDownClosed(object sender, EventArgs e)
+        {
+            if (QuickBook.SelectedItem is BibliaLibro selected)
+            {
+                _isUpdatingQuickSearch = true;
+                BooksList.SelectedItem = selected;
+                QuickBook.Text = selected.Human;
+                QuickChapter.Text = "1";
+                QuickVerse.Text = "1";
+                _isUpdatingQuickSearch = false;
             }
         }
 
-        private void QuickChapter_TextChanged(object sender, TextChangedEventArgs e)
+        private void QuickBook_KeyDown(object sender, KeyEventArgs e)
         {
-            if (_isUpdatingQuickSearch || _activeBook == null) return;
-            
-            if (int.TryParse(QuickChapter.Text, out int cap))
+            if (e.Key == Key.Enter && QuickBook.SelectedItem is BibliaLibro selected)
             {
-                if (cap > _activeBook.Chapters.Count) 
-                {
-                    cap = _activeBook.Chapters.Count;
-                    _isUpdatingQuickSearch = true;
-                    QuickChapter.Text = cap.ToString();
-                    _isUpdatingQuickSearch = false;
-                }
-                if (cap < 1) cap = 1;
+                _isUpdatingQuickSearch = true;
+                BooksList.SelectedItem = selected;
+                QuickBook.Text = selected.Human;
+                QuickChapter.Text = "1";
+                QuickVerse.Text = "1";
+                _isUpdatingQuickSearch = false;
+                QuickChapter.Focus();
+            }
+        }
 
-                if (cap != _currentChapter)
+        private void QuickVerse_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (int.TryParse(QuickChapter.Text, out int cap) && cap >= 1 && cap <= _activeBook.Chapters.Count)
                 {
-                    _currentChapter = cap;
-                    UpdateChapterButtonsStyle();
-                    RenderChapter();
+                    if (cap != _currentChapter)
+                    {
+                        _currentChapter = cap;
+                        UpdateChapterButtonsStyle();
+                        RenderChapter();
+                    }
+                }
+
+                if (int.TryParse(QuickVerse.Text, out int ver) && ver >= 1 && ver <= _currentVerses.Count)
+                {
+                    _currentVerseIndex = ver - 1;
                     UpdatePresentationData();
                 }
             }
         }
 
-        private void QuickVerse_TextChanged(object sender, TextChangedEventArgs e)
+        private void TextModeButton_Click(object sender, RoutedEventArgs e)
         {
-            if (_isUpdatingQuickSearch) return;
-            
-            if (int.TryParse(QuickVerse.Text, out int ver))
+            TextEditorWindow editor = new TextEditorWindow();
+            editor.Owner = this;
+            if (editor.ShowDialog() == true)
             {
-                if (ver > _currentVerses.Count) 
+                OpenProjectionWindow();
+                
+                // Enviar texto a proyectar
+                LiveVerseText.Text = editor.TextToProject;
+                LiveCitationText.Text = "";
+                ApplyStyleToText(LiveVerseText, LiveCitationText);
+                
+                if (_projectionWindow != null && _projectionWindow.IsLoaded)
                 {
-                    ver = _currentVerses.Count;
-                    _isUpdatingQuickSearch = true;
-                    QuickVerse.Text = ver.ToString();
-                    _isUpdatingQuickSearch = false;
-                }
-                if (ver < 1) ver = 1;
-
-                int idx = ver - 1;
-                if (idx != _currentVerseIndex && idx >= 0 && idx < _currentVerses.Count)
-                {
-                    _currentVerseIndex = idx;
-                    UpdatePresentationData();
+                    _projectionWindow.UpdateVerse(editor.TextToProject, "");
                 }
             }
         }
@@ -476,12 +502,27 @@ namespace BibliaTV.Windows
             if (fontName.Contains("Atkinson")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Atkinson Hyperlegible");
             else if (fontName.Contains("Roboto")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Roboto");
             else if (fontName.Contains("Lato")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Lato");
+            else if (fontName.Contains("Nunito")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Nunito");
             else family = new FontFamily(fontName);
             
             textBlock.FontFamily = family;
             citationBlock.FontFamily = family;
             textBlock.Foreground = ProjectionSettings.TextColor;
             textBlock.TextAlignment = ProjectionSettings.Alignment;
+
+            // Fondo Previsualización
+            if (!string.IsNullOrEmpty(ProjectionSettings.BackgroundImagePath) && File.Exists(ProjectionSettings.BackgroundImagePath))
+            {
+                LiveBgImage.Source = new BitmapImage(new Uri(ProjectionSettings.BackgroundImagePath));
+                LiveBgImage.Visibility = Visibility.Visible;
+                NextBgImage.Source = LiveBgImage.Source;
+                NextBgImage.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                LiveBgImage.Visibility = Visibility.Collapsed;
+                NextBgImage.Visibility = Visibility.Collapsed;
+            }
         }
 
         private void NextVerse_Click(object sender, RoutedEventArgs e)
