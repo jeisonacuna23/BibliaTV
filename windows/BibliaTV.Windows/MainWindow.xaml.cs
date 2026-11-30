@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 
 namespace BibliaTV.Windows
@@ -34,10 +35,12 @@ namespace BibliaTV.Windows
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             ProjectionSettings.Load();
+            
             if (!Directory.Exists(_mediaImagesPath)) Directory.CreateDirectory(_mediaImagesPath);
             if (!Directory.Exists(_mediaVideosPath)) Directory.CreateDirectory(_mediaVideosPath);
             LoadImageGallery();
             LoadVideoList();
+
             try
             {
                 string ruta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "biblia_slim.json");
@@ -330,7 +333,6 @@ namespace BibliaTV.Windows
             UpdatePresentationData();
         }
 
-        // --- Buscador Rápido y Texto Libre ---
         private void OnlyNumbers_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             if (!char.IsDigit(e.Text, e.Text.Length - 1))
@@ -423,10 +425,46 @@ namespace BibliaTV.Windows
             string fontName = ((ComboBoxItem)TextFontCombo.SelectedItem).Content.ToString();
             double fontSize = double.Parse(((ComboBoxItem)TextSizeCombo.SelectedItem).Content.ToString());
             bool isUnderline = TextUnderlineCheck.IsChecked == true;
+            bool hasShadow = TextShadowCheck.IsChecked == true;
+            bool hasBorder = TextBorderCheck.IsChecked == true;
             
+            string colorName = ((ComboBoxItem)TextColorCombo.SelectedItem).Content.ToString();
+            Brush color = Brushes.White;
+            if (colorName == "Amarillo") color = Brushes.Yellow;
+            else if (colorName == "Cian") color = Brushes.Cyan;
+            else if (colorName == "Naranja") color = Brushes.Orange;
+            else if (colorName == "Verde") color = Brushes.LightGreen;
+            
+            // Actualizar vista previa local
+            LiveVerseText.Text = text;
+            LiveCitationText.Text = "";
+            
+            FontFamily family = new FontFamily("Arial");
+            if (fontName.Contains("Atkinson")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Atkinson Hyperlegible");
+            else if (fontName.Contains("Roboto")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Roboto");
+            else if (fontName.Contains("Lato")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Lato");
+            else if (fontName.Contains("Nunito")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Nunito");
+            else family = new FontFamily(fontName.Replace(" (Bold)", ""));
+
+            LiveVerseText.FontFamily = family;
+            LiveVerseText.FontSize = fontSize;
+            LiveVerseText.TextDecorations = isUnderline ? TextDecorations.Underline : null;
+            LiveVerseText.Foreground = color;
+            
+            LiveVerseText.Effect = hasShadow ? new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 5, BlurRadius = 8, Opacity = 0.8 } : null;
+            LiveVerseText.Stroke = hasBorder ? Brushes.Black : null;
+            LiveVerseText.StrokeThickness = hasBorder ? 1.5 : 0;
+
+            if (!string.IsNullOrEmpty(_selectedTextBg) && File.Exists(_selectedTextBg))
+            {
+                LiveBgImage.Source = new BitmapImage(new Uri(_selectedTextBg));
+                LiveBgImage.Visibility = Visibility.Visible;
+            }
+            else LiveBgImage.Visibility = Visibility.Collapsed;
+
             if (_projectionWindow != null && _projectionWindow.IsLoaded)
             {
-                _projectionWindow.UpdateCustomText(text, fontName, fontSize, isUnderline, _selectedTextBg);
+                _projectionWindow.UpdateCustomText(text, fontName, fontSize, isUnderline, _selectedTextBg, color, hasShadow, hasBorder);
             }
         }
         
@@ -438,11 +476,29 @@ namespace BibliaTV.Windows
             
             foreach (var file in Directory.GetFiles(_mediaImagesPath, "*.*").Where(f => f.EndsWith(".jpg") || f.EndsWith(".png") || f.EndsWith(".jpeg") || f.EndsWith(".bmp")))
             {
-                var btn = new Button { Margin = new Thickness(5), Width = 160, Height = 120, Cursor = Cursors.Hand, Tag = file, Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
+                var grid = new Grid { Margin = new Thickness(5), Width = 160, Height = 120 };
+                
+                var btn = new Button { Cursor = Cursors.Hand, Tag = file, Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
                 var img = new Image { Source = new BitmapImage(new Uri(file)), Stretch = Stretch.Uniform };
                 btn.Content = img;
                 btn.Click += (s, ev) => ProjectImage(file);
-                ImageGallery.Children.Add(btn);
+                
+                var delBtn = new Button { Content = "X", Width = 24, Height = 24, Background = Brushes.Red, Foreground = Brushes.White, FontWeight = FontWeights.Bold, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Cursor = Cursors.Hand, Tag = file };
+                delBtn.Click += DeleteImage_Click;
+                
+                grid.Children.Add(btn);
+                grid.Children.Add(delBtn);
+                ImageGallery.Children.Add(grid);
+            }
+        }
+
+        private void DeleteImage_Click(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show("¿Eliminar esta imagen?", "Confirmar", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            {
+                string path = (sender as Button).Tag.ToString();
+                if (File.Exists(path)) File.Delete(path);
+                LoadImageGallery();
             }
         }
 
@@ -461,6 +517,12 @@ namespace BibliaTV.Windows
         private void ProjectImage(string path)
         {
             OpenProjectionWindow();
+            
+            LiveVerseText.Text = "";
+            LiveCitationText.Text = "";
+            LiveBgImage.Source = new BitmapImage(new Uri(path));
+            LiveBgImage.Visibility = Visibility.Visible;
+            
             if (_projectionWindow != null && _projectionWindow.IsLoaded) _projectionWindow.ShowImage(path);
         }
 
@@ -486,6 +548,19 @@ namespace BibliaTV.Windows
             }
         }
 
+        private void DeleteVideo_Click(object sender, RoutedEventArgs e)
+        {
+            if (VideoList.SelectedItem != null)
+            {
+                if (MessageBox.Show("¿Eliminar este video?", "Confirmar", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                {
+                    string path = Path.Combine(_mediaVideosPath, VideoList.SelectedItem.ToString());
+                    if (File.Exists(path)) File.Delete(path);
+                    LoadVideoList();
+                }
+            }
+        }
+
         private void VideoList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
             if (VideoList.SelectedItem != null)
@@ -502,6 +577,12 @@ namespace BibliaTV.Windows
             LiveCitationText.Text = "";
             NextVerseText.Text = "";
             NextCitationText.Text = "";
+            LiveBgImage.Visibility = Visibility.Collapsed;
+            NextBgImage.Visibility = Visibility.Collapsed;
+            
+            LiveVerseText.Effect = null;
+            LiveVerseText.Stroke = null;
+            LiveVerseText.StrokeThickness = 0;
             
             if (_projectionWindow != null && _projectionWindow.IsLoaded)
             {
@@ -562,6 +643,17 @@ namespace BibliaTV.Windows
 
             LiveVerseText.Text = liveText;
             LiveCitationText.Text = liveCit;
+            
+            // Restaurar estilo bíblico por defecto (sombra y borde)
+            LiveVerseText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 4, BlurRadius = 6, Opacity = 0.9 };
+            LiveVerseText.Stroke = Brushes.Black;
+            LiveVerseText.StrokeThickness = 2;
+            
+            LiveCitationText.Foreground = Brushes.White;
+            LiveCitationText.FontFamily = new FontFamily("Arial");
+            LiveCitationText.FontWeight = FontWeights.Bold;
+            LiveCitationText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 3, BlurRadius = 4, Opacity = 0.8 };
+
             ApplyStyleToText(LiveVerseText, LiveCitationText);
 
             if (_projectionWindow != null && _projectionWindow.IsLoaded)
@@ -579,6 +671,16 @@ namespace BibliaTV.Windows
 
                 NextVerseText.Text = nextText;
                 NextCitationText.Text = nextCit;
+                
+                NextVerseText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 4, BlurRadius = 6, Opacity = 0.9 };
+                NextVerseText.Stroke = Brushes.Black;
+                NextVerseText.StrokeThickness = 2;
+                
+                NextCitationText.Foreground = Brushes.White;
+                NextCitationText.FontFamily = new FontFamily("Arial");
+                NextCitationText.FontWeight = FontWeights.Bold;
+                NextCitationText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 3, BlurRadius = 4, Opacity = 0.8 };
+                
                 ApplyStyleToText(NextVerseText, NextCitationText);
             }
             else
@@ -600,11 +702,9 @@ namespace BibliaTV.Windows
             else family = new FontFamily(fontName.Replace(" (Bold)", ""));
             
             textBlock.FontFamily = family;
-            citationBlock.FontFamily = family;
             textBlock.Foreground = ProjectionSettings.TextColor;
             textBlock.TextAlignment = ProjectionSettings.Alignment;
 
-            // Fondo Previsualización
             if (!string.IsNullOrEmpty(ProjectionSettings.BackgroundImagePath) && File.Exists(ProjectionSettings.BackgroundImagePath))
             {
                 LiveBgImage.Source = new BitmapImage(new Uri(ProjectionSettings.BackgroundImagePath));

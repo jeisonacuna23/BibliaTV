@@ -4,7 +4,23 @@
         Title="BibliaTV" Icon="bibliatv-logo.png" Width="1300" Height="750"
         MinWidth="1000" MinHeight="600" WindowStartupLocation="CenterScreen"
         WindowState="Maximized" UseLayoutRounding="True" SnapsToDevicePixels="True"
-        Background="#F2F7FF" KeyDown="Window_KeyDown">
+        Background="#F2F7FF" KeyDown="Window_KeyDown" FontFamily="Segoe UI">
+
+    <Window.Resources>
+        <!-- Quitar el efecto de parpadeo (focus visual) de botones y checkboxes -->
+        <Style TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        </Style>
+    </Window.Resources>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -17,7 +33,7 @@
             <DockPanel Margin="20,0">
                 <TextBlock Text="BibliaTV" Foreground="White" FontSize="25" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>                
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="Limpiar" Width="80" Height="34" Margin="0,0,10,0" Background="#D32F2F" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ClearButton_Click" ToolTip="Ocultar texto y medios (Atajo: Esc)"/>
+                    <Button Content="Limpiar" Width="80" Height="34" Margin="0,0,10,0" Background="#D32F2F" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ClearButton_Click" ToolTip="Ocultar todo (Atajo: Esc)"/>
                     <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,10,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ProjectButton_Click"/>
                     <Button Content="⚙ Ajustes" Width="90" Height="34" Background="#FFC107" Foreground="#333" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="SettingsButton_Click"/>
                 </StackPanel>
@@ -66,7 +82,6 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>                            
                             
-                            <!-- Buscador de Texto Global (Restaurado) -->
                             <Border Grid.Row="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <TextBox x:Name="SearchBox" Width="300" Height="30" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar palabra en toda la Biblia"/>
@@ -121,14 +136,15 @@
                                 </Grid.RowDefinitions>
                                 <WrapPanel Grid.Row="0" Margin="0,0,0,15">
                                     <TextBlock Text="Fuente:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
-                                    <ComboBox x:Name="TextFontCombo" Width="150" Height="26" Margin="0,0,10,0">
+                                    <ComboBox x:Name="TextFontCombo" Width="120" Height="26" Margin="0,0,10,0">
+                                        <ComboBoxItem Content="Nunito (Bold)"/>
                                         <ComboBoxItem Content="Atkinson Hyperlegible (Bold)"/>
                                         <ComboBoxItem Content="Roboto (Bold)"/>
                                         <ComboBoxItem Content="Lato (Bold)"/>
-                                        <ComboBoxItem Content="Nunito (Bold)"/>
                                         <ComboBoxItem Content="Arial (Bold)"/>
-                                        <ComboBoxItem Content="Segoe UI (Bold)" IsSelected="True"/>
+                                        <ComboBoxItem Content="Segoe UI (Bold)"/>
                                     </ComboBox>
+                                    
                                     <TextBlock Text="Tamaño:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
                                     <ComboBox x:Name="TextSizeCombo" Width="60" Height="26" Margin="0,0,10,0">
                                         <ComboBoxItem Content="40"/>
@@ -137,7 +153,20 @@
                                         <ComboBoxItem Content="100"/>
                                         <ComboBoxItem Content="120"/>
                                     </ComboBox>
+
+                                    <TextBlock Text="Color:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
+                                    <ComboBox x:Name="TextColorCombo" Width="80" Height="26" Margin="0,0,10,0">
+                                        <ComboBoxItem Content="Blanco" IsSelected="True"/>
+                                        <ComboBoxItem Content="Amarillo"/>
+                                        <ComboBoxItem Content="Cian"/>
+                                        <ComboBoxItem Content="Naranja"/>
+                                        <ComboBoxItem Content="Verde"/>
+                                    </ComboBox>
+                                    
                                     <CheckBox x:Name="TextUnderlineCheck" Content="Subrayado" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="Bold"/>
+                                    <CheckBox x:Name="TextShadowCheck" Content="Sombra" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="Bold" IsChecked="True"/>
+                                    <CheckBox x:Name="TextBorderCheck" Content="Borde" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="Bold" IsChecked="True"/>
+                                    
                                     <Button Content="Fondo..." Width="70" Height="26" Background="#E0E0E0" Cursor="Hand" Click="SelectTextBg_Click"/>
                                     <TextBlock x:Name="TextBgPathText" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="Gray" Text="Ninguno"/>
                                 </WrapPanel>
@@ -160,7 +189,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                                     <Button Content="+ Importar Imagen" Width="150" Height="35" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ImportImage_Click"/>
-                                    <TextBlock Text="(Se guardan en la carpeta Media/Images)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray"/>
+                                    <TextBlock Text="(Las imágenes se guardan en Media/Images)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray"/>
                                 </StackPanel>
                                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                                     <WrapPanel x:Name="ImageGallery"/>
@@ -175,7 +204,7 @@
                                 </Grid.RowDefinitions>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
                                     <Button Content="+ Importar Video" Width="150" Height="35" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ImportVideo_Click"/>
-                                    <TextBlock Text="(Formatos: MP4, WMV, AVI)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray"/>
+                                    <Button Content="Eliminar Seleccionado" Width="150" Height="35" Margin="10,0,0,0" Background="#D32F2F" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="DeleteVideo_Click"/>
                                 </StackPanel>
                                 <ListBox x:Name="VideoList" Grid.Row="1" FontSize="16" BorderThickness="0" MouseDoubleClick="VideoList_MouseDoubleClick"/>
                             </Grid>
@@ -223,7 +252,7 @@
                                         <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
                                             <TextBlock x:Name="LiveVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
                                         </Viewbox>
-                                        <TextBlock Grid.Row="1" x:Name="LiveCitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
+                                        <TextBlock Grid.Row="1" x:Name="LiveCitationText" Foreground="White" FontFamily="Arial" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
                                     </Grid>
                                 </Grid>
                             </Viewbox>
@@ -244,7 +273,7 @@
                                         <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
                                             <TextBlock x:Name="NextVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
                                         </Viewbox>
-                                        <TextBlock Grid.Row="1" x:Name="NextCitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
+                                        <TextBlock Grid.Row="1" x:Name="NextCitationText" Foreground="White" FontFamily="Arial" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
                                     </Grid>
                                 </Grid>
                             </Viewbox>

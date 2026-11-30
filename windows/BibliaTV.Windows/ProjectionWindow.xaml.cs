@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
 
 namespace BibliaTV.Windows
@@ -22,6 +23,10 @@ namespace BibliaTV.Windows
             TextCanvas.Visibility = Visibility.Collapsed;
             VideoPlayer.Stop();
             VideoPlayer.Visibility = Visibility.Collapsed;
+            
+            VerseText.Effect = null;
+            VerseText.Stroke = null;
+            VerseText.StrokeThickness = 0;
         }
 
         public void UpdateVerse(string verseText, string citation)
@@ -35,6 +40,16 @@ namespace BibliaTV.Windows
             VerseText.TextDecorations = null;
             VerseText.FontSize = 80;
             
+            // Efectos por defecto para la Biblia
+            VerseText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 4, BlurRadius = 6, Opacity = 0.9 };
+            VerseText.Stroke = Brushes.Black;
+            VerseText.StrokeThickness = 2;
+            
+            CitationText.Foreground = Brushes.White;
+            CitationText.FontFamily = new FontFamily("Arial");
+            CitationText.FontWeight = FontWeights.Bold;
+            CitationText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 3, BlurRadius = 4, Opacity = 0.8 };
+
             if (!string.IsNullOrEmpty(ProjectionSettings.BackgroundImagePath) && File.Exists(ProjectionSettings.BackgroundImagePath))
             {
                 BgImage.Source = new BitmapImage(new Uri(ProjectionSettings.BackgroundImagePath));
@@ -43,7 +58,7 @@ namespace BibliaTV.Windows
             else BgImage.Visibility = Visibility.Collapsed;
         }
 
-        public void UpdateCustomText(string verseText, string fontName, double size, bool isUnderline, string bgPath)
+        public void UpdateCustomText(string verseText, string fontName, double size, bool isUnderline, string bgPath, Brush color, bool hasShadow, bool hasBorder)
         {
             VideoPlayer.Stop();
             VideoPlayer.Visibility = Visibility.Collapsed;
@@ -62,6 +77,11 @@ namespace BibliaTV.Windows
             VerseText.FontFamily = family;
             VerseText.FontSize = size;
             VerseText.TextDecorations = isUnderline ? TextDecorations.Underline : null;
+            VerseText.Foreground = color;
+            
+            VerseText.Effect = hasShadow ? new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 5, BlurRadius = 8, Opacity = 0.8 } : null;
+            VerseText.Stroke = hasBorder ? Brushes.Black : null;
+            VerseText.StrokeThickness = hasBorder ? 1.5 : 0;
 
             if (!string.IsNullOrEmpty(bgPath) && File.Exists(bgPath))
             {
@@ -108,9 +128,13 @@ namespace BibliaTV.Windows
             else family = new FontFamily(fontName.Replace(" (Bold)", ""));
             
             VerseText.FontFamily = family;
-            CitationText.FontFamily = family;
             VerseText.Foreground = ProjectionSettings.TextColor;
             VerseText.TextAlignment = ProjectionSettings.Alignment;
+            
+            // Cita Bíblica por defecto
+            CitationText.FontFamily = new FontFamily("Arial");
+            CitationText.Foreground = Brushes.White;
+            CitationText.FontWeight = FontWeights.Bold;
         }
     }
 }
