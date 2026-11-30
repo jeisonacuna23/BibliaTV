@@ -404,15 +404,46 @@ namespace BibliaTV.Windows
             {
                 OpenProjectionWindow();
                 
-                // Enviar texto a proyectar
+                // Enviar texto a proyectar con formato
                 LiveVerseText.Text = editor.TextToProject;
                 LiveCitationText.Text = "";
-                ApplyStyleToText(LiveVerseText, LiveCitationText);
                 
+                // Aplicar formato en la previa
+                FontFamily family = new FontFamily("Arial");
+                string fName = editor.FontName;
+                if (fName.Contains("Atkinson")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Atkinson Hyperlegible");
+                else if (fName.Contains("Roboto")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Roboto");
+                else if (fName.Contains("Lato")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Lato");
+                else if (fName.Contains("Nunito")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Nunito");
+                else family = new FontFamily(fName.Replace(" (Bold)", ""));
+
+                LiveVerseText.FontFamily = family;
+                LiveVerseText.FontSize = editor.FontSize;
+                LiveVerseText.TextDecorations = editor.IsUnderline ? TextDecorations.Underline : null;
+                
+                if (!string.IsNullOrEmpty(editor.BgPath) && File.Exists(editor.BgPath))
+                {
+                    LiveBgImage.Source = new BitmapImage(new Uri(editor.BgPath));
+                    LiveBgImage.Visibility = Visibility.Visible;
+                }
+
                 if (_projectionWindow != null && _projectionWindow.IsLoaded)
                 {
-                    _projectionWindow.UpdateVerse(editor.TextToProject, "");
+                    _projectionWindow.UpdateCustomText(editor.TextToProject, editor.FontName, editor.FontSize, editor.IsUnderline, editor.BgPath);
                 }
+            }
+        }
+
+        private void ClearButton_Click(object sender, RoutedEventArgs e)
+        {
+            LiveVerseText.Text = "";
+            LiveCitationText.Text = "";
+            NextVerseText.Text = "";
+            NextCitationText.Text = "";
+            
+            if (_projectionWindow != null && _projectionWindow.IsLoaded)
+            {
+                _projectionWindow.ClearText();
             }
         }
 
@@ -504,7 +535,7 @@ namespace BibliaTV.Windows
             else if (fontName.Contains("Roboto")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Roboto");
             else if (fontName.Contains("Lato")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Lato");
             else if (fontName.Contains("Nunito")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Nunito");
-            else family = new FontFamily(fontName);
+            else family = new FontFamily(fontName.Replace(" (Bold)", ""));
             
             textBlock.FontFamily = family;
             citationBlock.FontFamily = family;
@@ -558,7 +589,12 @@ namespace BibliaTV.Windows
 
         private void Window_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Right || e.Key == Key.Down || e.Key == Key.PageDown || e.Key == Key.Space)
+            if (e.Key == Key.Escape)
+            {
+                ClearButton_Click(null, null);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Right || e.Key == Key.Down || e.Key == Key.PageDown || e.Key == Key.Space)
             {
                 NextVerse_Click(null, null);
                 e.Handled = true;

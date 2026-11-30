@@ -1,19 +1,48 @@
 <Window x:Class="BibliaTV.Windows.TextEditorWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Proyectar Texto Libre" Height="400" Width="600"
+        Title="Proyectar Texto Libre" Height="450" Width="650"
         WindowStartupLocation="CenterOwner" Background="#F2F7FF">
     <Grid Margin="20">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         
         <TextBlock Grid.Row="0" Text="Escribe el texto a proyectar (Anuncios, peticiones, etc.):" FontWeight="Bold" Margin="0,0,0,10"/>
-        <TextBox Grid.Row="1" x:Name="CustomTextBox" AcceptsReturn="True" TextWrapping="Wrap" FontSize="18" Padding="10" VerticalScrollBarVisibility="Auto"/>
         
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
+        <!-- Controles de Formato -->
+        <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+            <TextBlock Text="Fuente:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
+            <ComboBox x:Name="FontCombo" Width="150" Height="26" Margin="0,0,10,5">
+                <ComboBoxItem Content="Atkinson Hyperlegible (Bold)"/>
+                <ComboBoxItem Content="Roboto (Bold)"/>
+                <ComboBoxItem Content="Lato (Bold)"/>
+                <ComboBoxItem Content="Nunito (Bold)"/>
+                <ComboBoxItem Content="Arial (Bold)"/>
+                <ComboBoxItem Content="Segoe UI (Bold)" IsSelected="True"/>
+            </ComboBox>
+            
+            <TextBlock Text="Tamaño:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
+            <ComboBox x:Name="SizeCombo" Width="60" Height="26" Margin="0,0,10,5">
+                <ComboBoxItem Content="40"/>
+                <ComboBoxItem Content="60"/>
+                <ComboBoxItem Content="80" IsSelected="True"/>
+                <ComboBoxItem Content="100"/>
+                <ComboBoxItem Content="120"/>
+            </ComboBox>
+
+            <CheckBox x:Name="UnderlineCheck" Content="Subrayado" VerticalAlignment="Center" Margin="0,0,10,5" FontWeight="Bold"/>
+            
+            <Button Content="Fondo..." Width="70" Height="26" Margin="0,0,0,5" Background="#E0E0E0" Cursor="Hand" Click="SelectBg_Click"/>
+            <TextBlock x:Name="BgPathText" VerticalAlignment="Center" Margin="5,0,0,5" Foreground="Gray" Text="Ninguno"/>
+        </WrapPanel>
+
+        <TextBox Grid.Row="2" x:Name="CustomTextBox" AcceptsReturn="True" TextWrapping="Wrap" FontSize="18" Padding="10" VerticalScrollBarVisibility="Auto" BorderBrush="#C2D9F7" BorderThickness="1"/>
+        
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
             <Button Content="Cancelar" Width="100" Height="35" Margin="0,0,10,0" Cursor="Hand" Click="Cancel_Click"/>
             <Button Content="Proyectar Texto" Width="130" Height="35" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="Project_Click"/>
         </StackPanel>

@@ -16,10 +16,11 @@
             <DockPanel Margin="20,0">
                 <TextBlock Text="BibliaTV" Foreground="White" FontSize="25" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>                
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="✍ Texto" Width="80" Height="34" Margin="0,0,10,0" Background="#9C27B0" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="TextModeButton_Click"/>
+                    <Button Content="✍ Texto" Width="80" Height="34" Margin="0,0,5,0" Background="#9C27B0" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="TextModeButton_Click"/>
+                    <Button Content="Limpiar" Width="80" Height="34" Margin="0,0,10,0" Background="#D32F2F" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ClearButton_Click" ToolTip="Ocultar texto (conserva el fondo). Atajo: Esc"/>
                     <Button Content="⚙ Ajustes" Width="90" Height="34" Margin="0,0,10,0" Background="#FFC107" Foreground="#333" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="SettingsButton_Click"/>
                     <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,12,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ProjectButton_Click"/>
-                    <TextBox x:Name="SearchBox" Width="220" Height="34" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar en la Biblia" KeyDown="SearchBox_KeyDown"/>                            
+                    <TextBox x:Name="SearchBox" Width="200" Height="34" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar en la Biblia" KeyDown="SearchBox_KeyDown"/>                            
                     <Button Content="Buscar" Width="80" Height="34" Margin="8,0,0,0" Background="White" Foreground="#1769D2" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="SearchButton_Click"/>
                 </StackPanel>
             </DockPanel>
@@ -64,10 +65,11 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Buscador Rápido Mejorado (Con DisplayMemberPath) -->
                 <Border Grid.Row="1" Background="#E8F0FE" BorderBrush="#C2D9F7" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <TextBlock Text="Libro:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="0,0,5,0"/>
-                        <ComboBox x:Name="QuickBook" Width="180" Height="28" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" DropDownClosed="QuickBook_DropDownClosed" KeyDown="QuickBook_KeyDown" KeyUp="QuickBook_KeyUp"/>
+                        <ComboBox x:Name="QuickBook" Width="180" Height="28" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" DropDownClosed="QuickBook_DropDownClosed" KeyDown="QuickBook_KeyDown" KeyUp="QuickBook_KeyUp" DisplayMemberPath="Human"/>
                         <TextBlock Text="Cap:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
                         <TextBox x:Name="QuickChapter" Width="50" Height="28" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput"/>
                         <TextBlock Text="Ver:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
