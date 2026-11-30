@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.Serialization.Json;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -18,6 +17,8 @@ namespace BibliaTV.Windows
         private int _currentVerseIndex = 0;
         private ProjectionWindow _projectionWindow;
         private List<BibliaItem> _currentVerses = new List<BibliaItem>();
+        
+        private bool _isUpdatingQuickSearch = false;
 
         public MainWindow()
         {
@@ -40,6 +41,8 @@ namespace BibliaTV.Windows
 
                 BooksList.ItemsSource = libros;
                 BooksList.DisplayMemberPath = "Human";
+                
+                QuickBook.ItemsSource = libros;
 
                 if (libros.Count > 0)
                     BooksList.SelectedIndex = 0;
@@ -54,6 +57,12 @@ namespace BibliaTV.Windows
         {
             BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
             if (libro == null || libro.Chapters == null) return;
+            
+            if (!_isUpdatingQuickSearch) {
+                _isUpdatingQuickSearch = true;
+                QuickBook.SelectedItem = libro;
+                _isUpdatingQuickSearch = false;
+            }
 
             ChaptersPanel.Children.Clear();
             TextBlock titleBlock = new TextBlock
@@ -89,6 +98,13 @@ namespace BibliaTV.Windows
                 ChaptersPanel.Children.Add(btn);
             }
 
+            if (!_isUpdatingQuickSearch) {
+                _isUpdatingQuickSearch = true;
+                QuickChapter.ItemsSource = Enumerable.Range(1, libro.Chapters.Count).ToList();
+                QuickChapter.SelectedIndex = 0;
+                _isUpdatingQuickSearch = false;
+            }
+
             _currentChapter = 1;
             _currentVerseIndex = 0;
             UpdateChapterButtonsStyle();
@@ -103,6 +119,13 @@ namespace BibliaTV.Windows
             {
                 _currentChapter = cap;
                 _currentVerseIndex = 0;
+                
+                if (!_isUpdatingQuickSearch) {
+                    _isUpdatingQuickSearch = true;
+                    QuickChapter.SelectedItem = cap;
+                    _isUpdatingQuickSearch = false;
+                }
+                
                 UpdateChapterButtonsStyle();
                 RenderChapter();
                 UpdatePresentationData();
@@ -197,6 +220,13 @@ namespace BibliaTV.Windows
 
                     ContentPanel.Children.Add(verse);
                 }
+            }
+            
+            if (!_isUpdatingQuickSearch) {
+                _isUpdatingQuickSearch = true;
+                QuickVerse.ItemsSource = _currentVerses.Select(v => v.VerseNumbers != null && v.VerseNumbers.Count > 0 ? v.VerseNumbers[0].ToString() : "?").ToList();
+                QuickVerse.SelectedIndex = 0;
+                _isUpdatingQuickSearch = false;
             }
         }
 
@@ -295,12 +325,58 @@ namespace BibliaTV.Windows
             _currentVerseIndex = _currentVerses.IndexOf(verso);
             UpdatePresentationData();
         }
+        
+        private void QuickBook_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            if (_isUpdatingQuickSearch) return;
+            BibliaLibro lib = QuickBook.SelectedItem as BibliaLibro;
+            if (lib != null && lib.Chapters != null) {
+                _isUpdatingQuickSearch = true;
+                QuickChapter.ItemsSource = Enumerable.Range(1, lib.Chapters.Count).ToList();
+                QuickChapter.SelectedIndex = 0;
+                _isUpdatingQuickSearch = false;
+            }
+        }
 
-        private void ProjectButton_Click(object sender, RoutedEventArgs e)
-        {
-            OpenProjectionWindow();
+        private void QuickChapter_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            if (_isUpdatingQuickSearch) return;
+            BibliaLibro lib = QuickBook.SelectedItem as BibliaLibro;
+            if (lib != null && QuickChapter.SelectedItem != null) {
+                int cap = (int)QuickChapter.SelectedItem;
+                _isUpdatingQuickSearch = true;
+                var versos = lib.Chapters[cap - 1].Where(i => i.Type == "verse").ToList();
+                QuickVerse.ItemsSource = versos.Select(v => v.VerseNumbers != null && v.VerseNumbers.Count > 0 ? v.VerseNumbers[0].ToString() : "?").ToList();
+                QuickVerse.SelectedIndex = 0;
+                _isUpdatingQuickSearch = false;
+            }
+        }
+
+        private void QuickSearch_Click(object sender, RoutedEventArgs e) {
+            BibliaLibro lib = QuickBook.SelectedItem as BibliaLibro;
+            if (lib == null || QuickChapter.SelectedItem == null || QuickVerse.SelectedIndex < 0) return;
+            
+            _isUpdatingQuickSearch = true;
+            BooksList.SelectedItem = lib;
+            _currentChapter = (int)QuickChapter.SelectedItem;
+            UpdateChapterButtonsStyle();
+            RenderChapter();
+            _isUpdatingQuickSearch = false;
+
+            _currentVerseIndex = QuickVerse.SelectedIndex;
             UpdatePresentationData();
         }
+
+        private void SettingsButton_Click(object sender, RoutedEventArgs e) {
+            SettingsWindow sw = new SettingsWindow();
+            sw.Owner = this;
+            if (sw.ShowDialog() == true) {
+                if (_projectionWindow != null && _projectionWindow.IsLoaded) {
+                    _projectionWindow.ApplySettings();
+                }
+                UpdatePresentationData();
+            }
+        }
+
+        private void ProjectButton_Click(object sender, RoutedEventArgs e) { OpenProjectionWindow(); UpdatePresentationData(); }
 
         private void OpenProjectionWindow()
         {
@@ -334,18 +410,58 @@ namespace BibliaTV.Windows
             BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
             if (libro == null || _currentVerseIndex < 0 || _currentVerseIndex >= _currentVerses.Count) return;
 
-            BibliaItem item = _currentVerses[_currentVerseIndex];
-            string texto = item.Lines != null ? string.Join(" ", item.Lines) : "";
-            string numero = item.VerseNumbers != null && item.VerseNumbers.Count > 0 ? item.VerseNumbers[0].ToString() : "";
-            string cita = libro.Human + " " + _currentChapter + ":" + numero;
+            // Actualizar En Vivo
+            BibliaItem liveItem = _currentVerses[_currentVerseIndex];
+            string liveText = liveItem.Lines != null ? string.Join(" ", liveItem.Lines) : "";
+            string liveNum = liveItem.VerseNumbers != null && liveItem.VerseNumbers.Count > 0 ? liveItem.VerseNumbers[0].ToString() : "";
+            string liveCit = libro.Human + " " + _currentChapter + ":" + liveNum;
 
-            PreviewVerseText.Text = texto;
-            PreviewCitationText.Text = cita;
+            LiveVerseText.Text = liveText;
+            LiveCitationText.Text = liveCit;
+            ApplyStyleToText(LiveVerseText, LiveCitationText);
 
             if (_projectionWindow != null && _projectionWindow.IsLoaded)
             {
-                _projectionWindow.UpdateVerse(texto, cita);
+                _projectionWindow.UpdateVerse(liveText, liveCit);
             }
+
+            // Actualizar Siguiente (Previa)
+            if (_currentVerseIndex + 1 < _currentVerses.Count)
+            {
+                BibliaItem nextItem = _currentVerses[_currentVerseIndex + 1];
+                string nextText = nextItem.Lines != null ? string.Join(" ", nextItem.Lines) : "";
+                string nextNum = nextItem.VerseNumbers != null && nextItem.VerseNumbers.Count > 0 ? nextItem.VerseNumbers[0].ToString() : "";
+                string nextCit = libro.Human + " " + _currentChapter + ":" + nextNum;
+
+                NextVerseText.Text = nextText;
+                NextCitationText.Text = nextCit;
+                ApplyStyleToText(NextVerseText, NextCitationText);
+            }
+            else
+            {
+                NextVerseText.Text = "Fin del capítulo";
+                NextCitationText.Text = "";
+            }
+        }
+
+        private void ApplyStyleToText(TextBlock textBlock, TextBlock citationBlock)
+        {
+            // Aplicar fuente
+            string fontName = ProjectionSettings.FontName;
+            if (fontName.Contains("Atkinson")) textBlock.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Atkinson Hyperlegible");
+            else if (fontName.Contains("Roboto")) textBlock.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Roboto");
+            else if (fontName.Contains("Listo")) textBlock.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Listo");
+            else textBlock.FontFamily = new FontFamily(fontName);
+            
+            textBlock.FontWeight = FontWeights.Bold;
+            citationBlock.FontFamily = textBlock.FontFamily;
+            citationBlock.FontWeight = FontWeights.Bold;
+
+            // Aplicar color
+            textBlock.Foreground = ProjectionSettings.TextColor;
+            
+            // Aplicar alineación
+            textBlock.TextAlignment = ProjectionSettings.Alignment;
         }
 
         private void NextVerse_Click(object sender, RoutedEventArgs e)
@@ -354,6 +470,12 @@ namespace BibliaTV.Windows
             {
                 _currentVerseIndex++;
                 UpdatePresentationData();
+                
+                if (!_isUpdatingQuickSearch) {
+                    _isUpdatingQuickSearch = true;
+                    QuickVerse.SelectedIndex = _currentVerseIndex;
+                    _isUpdatingQuickSearch = false;
+                }
             }
         }
 
@@ -363,6 +485,12 @@ namespace BibliaTV.Windows
             {
                 _currentVerseIndex--;
                 UpdatePresentationData();
+                
+                if (!_isUpdatingQuickSearch) {
+                    _isUpdatingQuickSearch = true;
+                    QuickVerse.SelectedIndex = _currentVerseIndex;
+                    _isUpdatingQuickSearch = false;
+                }
             }
         }
 

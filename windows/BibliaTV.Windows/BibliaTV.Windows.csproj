@@ -60,6 +60,11 @@
       <SubType>Designer</SubType>
     </Page>
 
+    <Page Include="SettingsWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
+
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -69,12 +74,17 @@
       <DependentUpon>ProjectionWindow.xaml</DependentUpon>
     </Compile>
 
+    <Compile Include="SettingsWindow.xaml.cs">
+      <DependentUpon>SettingsWindow.xaml</DependentUpon>
+    </Compile>
+
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </Compile>
 
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="BibliaModels.cs" />
+    <Compile Include="ProjectionSettings.cs" />
 
     <Content Include="..\..\app\src\main\assets\biblia_slim.json">
       <Link>Data\biblia_slim.json</Link>
@@ -86,5 +96,10 @@
 
   <ItemGroup>
     <Resource Include="bibliatv-logo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Fonts\*.ttf">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>
