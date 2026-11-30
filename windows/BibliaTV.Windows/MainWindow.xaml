@@ -97,9 +97,9 @@
                                         <RowDefinition Height="Auto"/>
                                     </Grid.RowDefinitions>
                                     
-                                    <!-- El Viewbox sin 'DownOnly' permite que el texto crezca hasta llenar la pantalla -->
-                                    <Viewbox Grid.Row="0" Stretch="Uniform">
-                                        <TextBlock x:Name="PreviewVerseText" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="120" LineHeight="160"/>
+                                    <!-- El MaxWidth obliga a hacer saltos de línea, y el Viewbox lo escala -->
+                                    <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
+                                        <TextBlock x:Name="PreviewVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
                                     </Viewbox>
                                     
                                     <TextBlock Grid.Row="1" x:Name="PreviewCitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
