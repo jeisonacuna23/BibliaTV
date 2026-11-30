@@ -2,24 +2,16 @@ using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
-using System.Text.Json;
 
 namespace BibliaTV.Windows
 {
-    public class SettingsData
-    {
-        public string FontName { get; set; } = "Arial";
-        public string TextColor { get; set; } = "Blanco";
-        public string Alignment { get; set; } = "Centro";
-    }
-
     public static class ProjectionSettings
     {
         public static string FontName = "Arial";
         public static Brush TextColor = Brushes.White;
         public static TextAlignment Alignment = TextAlignment.Center;
 
-        private static string ConfigPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");
+        private static string ConfigPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.txt");
 
         public static void ApplySettings(string font, string color, string align)
         {
@@ -42,9 +34,8 @@ namespace BibliaTV.Windows
         {
             try
             {
-                var data = new SettingsData { FontName = FontName, TextColor = GetColorName(TextColor), Alignment = GetAlignName(Alignment) };
-                string json = JsonSerializer.Serialize(data);
-                File.WriteAllText(ConfigPath, json);
+                // Guardar en un simple txt separado por "|"
+                File.WriteAllText(ConfigPath, FontName + "|" + GetColorName(TextColor) + "|" + GetAlignName(Alignment));
             }
             catch { }
         }
@@ -55,18 +46,17 @@ namespace BibliaTV.Windows
             {
                 if (File.Exists(ConfigPath))
                 {
-                    string json = File.ReadAllText(ConfigPath);
-                    var data = JsonSerializer.Deserialize<SettingsData>(json);
-                    if (data != null)
+                    string[] parts = File.ReadAllText(ConfigPath).Split('|');
+                    if (parts.Length == 3)
                     {
-                        ApplySettings(data.FontName, data.TextColor, data.Alignment);
+                        ApplySettings(parts[0], parts[1], parts[2]);
                     }
                 }
             }
             catch { }
         }
 
-        private static string GetColorName(Brush b) {
+        public static string GetColorName(Brush b) {
             if (b == Brushes.White) return "Blanco";
             if (b == Brushes.Yellow) return "Amarillo";
             if (b == Brushes.LightGreen) return "Verde Claro";
@@ -75,7 +65,7 @@ namespace BibliaTV.Windows
             return "Blanco";
         }
 
-        private static string GetAlignName(TextAlignment a) {
+        public static string GetAlignName(TextAlignment a) {
             if (a == TextAlignment.Center) return "Centro";
             if (a == TextAlignment.Left) return "Izquierda";
             if (a == TextAlignment.Right) return "Derecha";
