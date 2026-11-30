@@ -19,7 +19,7 @@
         <ComboBox Grid.Row="1" x:Name="FontCombo" Height="30" Margin="0,0,0,10">
             <ComboBoxItem Content="Atkinson Hyperlegible (Bold)" IsSelected="True"/>
             <ComboBoxItem Content="Roboto (Bold)"/>
-            <ComboBoxItem Content="Listo (Bold)"/>
+            <ComboBoxItem Content="Lato (Bold)"/>
             <ComboBoxItem Content="Arial (Bold)"/>
             <ComboBoxItem Content="Segoe UI (Bold)"/>
         </ComboBox>

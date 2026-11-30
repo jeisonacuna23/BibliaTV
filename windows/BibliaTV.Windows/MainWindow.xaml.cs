@@ -450,7 +450,7 @@ namespace BibliaTV.Windows
             string fontName = ProjectionSettings.FontName;
             if (fontName.Contains("Atkinson")) textBlock.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Atkinson Hyperlegible");
             else if (fontName.Contains("Roboto")) textBlock.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Roboto");
-            else if (fontName.Contains("Listo")) textBlock.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Listo");
+            else if (fontName.Contains("Lato")) textBlock.FontFamily = new FontFamily("pack://application:,,,/Fonts/#Lato");
             else textBlock.FontFamily = new FontFamily(fontName);
             
             textBlock.FontWeight = FontWeights.Bold;
