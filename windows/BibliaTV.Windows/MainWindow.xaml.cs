@@ -330,7 +330,7 @@ namespace BibliaTV.Windows
                 e.Handled = true;
         }
 
-        private void QuickBook_TextChanged(object sender, TextChangedEventArgs e)
+        private void QuickBook_KeyUp(object sender, KeyEventArgs e)
         {
             if (_isUpdatingQuickSearch) return;
 
@@ -370,6 +370,7 @@ namespace BibliaTV.Windows
                 QuickVerse.Text = "1";
                 _isUpdatingQuickSearch = false;
                 QuickChapter.Focus();
+                e.Handled = true;
             }
         }
 

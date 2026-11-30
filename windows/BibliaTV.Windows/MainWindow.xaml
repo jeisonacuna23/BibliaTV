@@ -64,11 +64,10 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Buscador Rápido Mejorado -->
                 <Border Grid.Row="1" Background="#E8F0FE" BorderBrush="#C2D9F7" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <TextBlock Text="Libro:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="0,0,5,0"/>
-                        <ComboBox x:Name="QuickBook" Width="180" Height="28" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" DropDownClosed="QuickBook_DropDownClosed" KeyDown="QuickBook_KeyDown" TextChanged="QuickBook_TextChanged"/>
+                        <ComboBox x:Name="QuickBook" Width="180" Height="28" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" DropDownClosed="QuickBook_DropDownClosed" KeyDown="QuickBook_KeyDown" KeyUp="QuickBook_KeyUp"/>
                         <TextBlock Text="Cap:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
                         <TextBox x:Name="QuickChapter" Width="50" Height="28" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput"/>
                         <TextBlock Text="Ver:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
@@ -83,7 +82,6 @@
                 </Border>
             </Grid>
 
-            <!-- Panel Derecho: Previsualización (En Vivo / Siguiente) -->
             <Border Grid.Column="2" Background="#F2F7FF" CornerRadius="8" Margin="10,18,20,18">
                 <Grid>
                     <Grid.RowDefinitions>
