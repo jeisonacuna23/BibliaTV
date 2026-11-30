@@ -25,8 +25,8 @@ namespace BibliaTV.Windows
             VideoPlayer.Visibility = Visibility.Collapsed;
             
             VerseText.Effect = null;
-            VerseText.Stroke = null;
-            VerseText.StrokeThickness = 0;
+            VerseText.OutlineBrush = Brushes.Transparent;
+            VerseText.OutlineThickness = 0;
         }
 
         public void UpdateVerse(string verseText, string citation)
@@ -42,8 +42,8 @@ namespace BibliaTV.Windows
             
             // Efectos por defecto para la Biblia
             VerseText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 4, BlurRadius = 6, Opacity = 0.9 };
-            VerseText.Stroke = Brushes.Black;
-            VerseText.StrokeThickness = 2;
+            VerseText.OutlineBrush = Brushes.Black;
+            VerseText.OutlineThickness = 2;
             
             CitationText.Foreground = Brushes.White;
             CitationText.FontFamily = new FontFamily("Arial");
@@ -80,8 +80,8 @@ namespace BibliaTV.Windows
             VerseText.Foreground = color;
             
             VerseText.Effect = hasShadow ? new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 5, BlurRadius = 8, Opacity = 0.8 } : null;
-            VerseText.Stroke = hasBorder ? Brushes.Black : null;
-            VerseText.StrokeThickness = hasBorder ? 1.5 : 0;
+            VerseText.OutlineBrush = hasBorder ? Brushes.Black : Brushes.Transparent;
+            VerseText.OutlineThickness = hasBorder ? 1.5 : 0;
 
             if (!string.IsNullOrEmpty(bgPath) && File.Exists(bgPath))
             {

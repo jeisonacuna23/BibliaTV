@@ -1,6 +1,7 @@
 <Window x:Class="BibliaTV.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:BibliaTV.Windows"
         Title="BibliaTV" Icon="bibliatv-logo.png" Width="1300" Height="750"
         MinWidth="1000" MinHeight="600" WindowStartupLocation="CenterScreen"
         WindowState="Maximized" UseLayoutRounding="True" SnapsToDevicePixels="True"
@@ -250,7 +251,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
                                         <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
-                                            <TextBlock x:Name="LiveVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
+                                            <local:OutlinedTextBlock x:Name="LiveVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120" OutlineBrush="Transparent" OutlineThickness="0"/>
                                         </Viewbox>
                                         <TextBlock Grid.Row="1" x:Name="LiveCitationText" Foreground="White" FontFamily="Arial" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
                                     </Grid>
@@ -271,7 +272,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
                                         <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
-                                            <TextBlock x:Name="NextVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
+                                            <local:OutlinedTextBlock x:Name="NextVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120" OutlineBrush="Transparent" OutlineThickness="0"/>
                                         </Viewbox>
                                         <TextBlock Grid.Row="1" x:Name="NextCitationText" Foreground="White" FontFamily="Arial" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
                                     </Grid>

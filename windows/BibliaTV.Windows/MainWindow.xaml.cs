@@ -452,8 +452,8 @@ namespace BibliaTV.Windows
             LiveVerseText.Foreground = color;
             
             LiveVerseText.Effect = hasShadow ? new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 5, BlurRadius = 8, Opacity = 0.8 } : null;
-            LiveVerseText.Stroke = hasBorder ? Brushes.Black : null;
-            LiveVerseText.StrokeThickness = hasBorder ? 1.5 : 0;
+            LiveVerseText.OutlineBrush = hasBorder ? Brushes.Black : Brushes.Transparent;
+            LiveVerseText.OutlineThickness = hasBorder ? 1.5 : 0;
 
             if (!string.IsNullOrEmpty(_selectedTextBg) && File.Exists(_selectedTextBg))
             {
@@ -581,8 +581,8 @@ namespace BibliaTV.Windows
             NextBgImage.Visibility = Visibility.Collapsed;
             
             LiveVerseText.Effect = null;
-            LiveVerseText.Stroke = null;
-            LiveVerseText.StrokeThickness = 0;
+            LiveVerseText.OutlineBrush = Brushes.Transparent;
+            LiveVerseText.OutlineThickness = 0;
             
             if (_projectionWindow != null && _projectionWindow.IsLoaded)
             {
@@ -646,8 +646,8 @@ namespace BibliaTV.Windows
             
             // Restaurar estilo bíblico por defecto (sombra y borde)
             LiveVerseText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 4, BlurRadius = 6, Opacity = 0.9 };
-            LiveVerseText.Stroke = Brushes.Black;
-            LiveVerseText.StrokeThickness = 2;
+            LiveVerseText.OutlineBrush = Brushes.Black;
+            LiveVerseText.OutlineThickness = 2;
             
             LiveCitationText.Foreground = Brushes.White;
             LiveCitationText.FontFamily = new FontFamily("Arial");
@@ -673,8 +673,8 @@ namespace BibliaTV.Windows
                 NextCitationText.Text = nextCit;
                 
                 NextVerseText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 4, BlurRadius = 6, Opacity = 0.9 };
-                NextVerseText.Stroke = Brushes.Black;
-                NextVerseText.StrokeThickness = 2;
+                NextVerseText.OutlineBrush = Brushes.Black;
+                NextVerseText.OutlineThickness = 2;
                 
                 NextCitationText.Foreground = Brushes.White;
                 NextCitationText.FontFamily = new FontFamily("Arial");
