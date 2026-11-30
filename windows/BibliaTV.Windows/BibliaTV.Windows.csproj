@@ -65,10 +65,7 @@
       <SubType>Designer</SubType>
     </Page>
 
-    <Page Include="TextEditorWindow.xaml">
-      <Generator>MSBuild:Compile</Generator>
-      <SubType>Designer</SubType>
-    </Page>
+    
 
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
@@ -83,9 +80,7 @@
       <DependentUpon>SettingsWindow.xaml</DependentUpon>
     </Compile>
 
-    <Compile Include="TextEditorWindow.xaml.cs">
-      <DependentUpon>TextEditorWindow.xaml</DependentUpon>
-    </Compile>
+    
 
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>

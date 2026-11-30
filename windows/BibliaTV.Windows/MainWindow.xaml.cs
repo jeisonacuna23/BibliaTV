@@ -21,6 +21,9 @@ namespace BibliaTV.Windows
         private BibliaLibro _activeBook = null;
 
         private bool _isUpdatingQuickSearch = false;
+        private string _selectedTextBg = "";
+        private string _mediaImagesPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Media", "Images");
+        private string _mediaVideosPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Media", "Videos");
 
         public MainWindow()
         {
@@ -31,6 +34,10 @@ namespace BibliaTV.Windows
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             ProjectionSettings.Load();
+            if (!Directory.Exists(_mediaImagesPath)) Directory.CreateDirectory(_mediaImagesPath);
+            if (!Directory.Exists(_mediaVideosPath)) Directory.CreateDirectory(_mediaVideosPath);
+            LoadImageGallery();
+            LoadVideoList();
             try
             {
                 string ruta = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Data", "biblia_slim.json");
@@ -396,41 +403,96 @@ namespace BibliaTV.Windows
             }
         }
 
-        private void TextModeButton_Click(object sender, RoutedEventArgs e)
+        private void SelectTextBg_Click(object sender, RoutedEventArgs e)
         {
-            TextEditorWindow editor = new TextEditorWindow();
-            editor.Owner = this;
-            if (editor.ShowDialog() == true)
+            Microsoft.Win32.OpenFileDialog ofd = new Microsoft.Win32.OpenFileDialog();
+            ofd.Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp";
+            if (ofd.ShowDialog() == true)
             {
+                _selectedTextBg = ofd.FileName;
+                TextBgPathText.Text = Path.GetFileName(_selectedTextBg);
+            }
+        }
+
+        private void ProjectTextButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(CustomTextBox.Text)) return;
+            OpenProjectionWindow();
+            
+            string text = CustomTextBox.Text;
+            string fontName = ((ComboBoxItem)TextFontCombo.SelectedItem).Content.ToString();
+            double fontSize = double.Parse(((ComboBoxItem)TextSizeCombo.SelectedItem).Content.ToString());
+            bool isUnderline = TextUnderlineCheck.IsChecked == true;
+            
+            if (_projectionWindow != null && _projectionWindow.IsLoaded)
+            {
+                _projectionWindow.UpdateCustomText(text, fontName, fontSize, isUnderline, _selectedTextBg);
+            }
+        }
+        
+        // --- Lógica de Medios ---
+        private void LoadImageGallery()
+        {
+            ImageGallery.Children.Clear();
+            if (!Directory.Exists(_mediaImagesPath)) return;
+            
+            foreach (var file in Directory.GetFiles(_mediaImagesPath, "*.*").Where(f => f.EndsWith(".jpg") || f.EndsWith(".png") || f.EndsWith(".jpeg") || f.EndsWith(".bmp")))
+            {
+                var btn = new Button { Margin = new Thickness(5), Width = 160, Height = 120, Cursor = Cursors.Hand, Tag = file, Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
+                var img = new Image { Source = new BitmapImage(new Uri(file)), Stretch = Stretch.Uniform };
+                btn.Content = img;
+                btn.Click += (s, ev) => ProjectImage(file);
+                ImageGallery.Children.Add(btn);
+            }
+        }
+
+        private void ImportImage_Click(object sender, RoutedEventArgs e)
+        {
+            Microsoft.Win32.OpenFileDialog ofd = new Microsoft.Win32.OpenFileDialog();
+            ofd.Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp";
+            if (ofd.ShowDialog() == true)
+            {
+                string dest = Path.Combine(_mediaImagesPath, Path.GetFileName(ofd.FileName));
+                File.Copy(ofd.FileName, dest, true);
+                LoadImageGallery();
+            }
+        }
+
+        private void ProjectImage(string path)
+        {
+            OpenProjectionWindow();
+            if (_projectionWindow != null && _projectionWindow.IsLoaded) _projectionWindow.ShowImage(path);
+        }
+
+        private void LoadVideoList()
+        {
+            VideoList.Items.Clear();
+            if (!Directory.Exists(_mediaVideosPath)) return;
+            foreach (var file in Directory.GetFiles(_mediaVideosPath, "*.*").Where(f => f.EndsWith(".mp4") || f.EndsWith(".wmv") || f.EndsWith(".avi")))
+            {
+                VideoList.Items.Add(Path.GetFileName(file));
+            }
+        }
+
+        private void ImportVideo_Click(object sender, RoutedEventArgs e)
+        {
+            Microsoft.Win32.OpenFileDialog ofd = new Microsoft.Win32.OpenFileDialog();
+            ofd.Filter = "Videos|*.mp4;*.wmv;*.avi";
+            if (ofd.ShowDialog() == true)
+            {
+                string dest = Path.Combine(_mediaVideosPath, Path.GetFileName(ofd.FileName));
+                File.Copy(ofd.FileName, dest, true);
+                LoadVideoList();
+            }
+        }
+
+        private void VideoList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (VideoList.SelectedItem != null)
+            {
+                string path = Path.Combine(_mediaVideosPath, VideoList.SelectedItem.ToString());
                 OpenProjectionWindow();
-                
-                // Enviar texto a proyectar con formato
-                LiveVerseText.Text = editor.TextToProject;
-                LiveCitationText.Text = "";
-                
-                // Aplicar formato en la previa
-                FontFamily family = new FontFamily("Arial");
-                string fName = editor.FontName;
-                if (fName.Contains("Atkinson")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Atkinson Hyperlegible");
-                else if (fName.Contains("Roboto")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Roboto");
-                else if (fName.Contains("Lato")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Lato");
-                else if (fName.Contains("Nunito")) family = new FontFamily(new Uri("pack://application:,,,/"), "./Fonts/#Nunito");
-                else family = new FontFamily(fName.Replace(" (Bold)", ""));
-
-                LiveVerseText.FontFamily = family;
-                LiveVerseText.FontSize = editor.FontSize;
-                LiveVerseText.TextDecorations = editor.IsUnderline ? TextDecorations.Underline : null;
-                
-                if (!string.IsNullOrEmpty(editor.BgPath) && File.Exists(editor.BgPath))
-                {
-                    LiveBgImage.Source = new BitmapImage(new Uri(editor.BgPath));
-                    LiveBgImage.Visibility = Visibility.Visible;
-                }
-
-                if (_projectionWindow != null && _projectionWindow.IsLoaded)
-                {
-                    _projectionWindow.UpdateCustomText(editor.TextToProject, editor.FontName, editor.FontSize, editor.IsUnderline, editor.BgPath);
-                }
+                if (_projectionWindow != null && _projectionWindow.IsLoaded) _projectionWindow.PlayVideo(path);
             }
         }
 
@@ -443,7 +505,7 @@ namespace BibliaTV.Windows
             
             if (_projectionWindow != null && _projectionWindow.IsLoaded)
             {
-                _projectionWindow.ClearText();
+                _projectionWindow.ClearScreen();
             }
         }
 
