@@ -17,231 +17,246 @@
             <DockPanel Margin="20,0">
                 <TextBlock Text="BibliaTV" Foreground="White" FontSize="25" FontWeight="Bold" VerticalAlignment="Center" DockPanel.Dock="Left"/>                
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Content="Limpiar" Width="80" Height="34" Margin="0,0,10,0" Background="#D32F2F" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ClearButton_Click"/>
+                    <Button Content="Limpiar" Width="80" Height="34" Margin="0,0,10,0" Background="#D32F2F" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ClearButton_Click" ToolTip="Ocultar texto y medios (Atajo: Esc)"/>
                     <Button x:Name="ProjectBtn" Content="Proyectar" Width="100" Height="34" Margin="0,0,10,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ProjectButton_Click"/>
                     <Button Content="⚙ Ajustes" Width="90" Height="34" Background="#FFC107" Foreground="#333" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="SettingsButton_Click"/>
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <!-- Pestañas Principales -->
-        <TabControl Grid.Row="1" Background="#F2F7FF" BorderThickness="0" Margin="10">
-            
-            <!-- PESTAÑA 1: BIBLIA -->
-            <TabItem Header="Biblia" FontWeight="Bold" FontSize="14">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="220"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="380"/>
-                    </Grid.ColumnDefinitions>
+        <!-- Contenedor Principal: Pestañas a la Izquierda, Panel de Proyección a la Derecha -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="380"/>
+            </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Margin="0,10,10,0">                                    
-                        <DockPanel Margin="14">
-                            <TextBlock DockPanel.Dock="Top" Text="LIBROS DE LA BIBLIA" Foreground="#1769D2" FontWeight="Bold" FontSize="13" Margin="4,5,4,12"/>
-                            <ListBox x:Name="BooksList" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#172B4D" SelectionChanged="BooksList_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                                <ListBox.ItemContainerStyle>                                          
-                                    <Style TargetType="ListBoxItem">
-                                        <Setter Property="Padding" Value="9,7"/>
-                                        <Setter Property="Margin" Value="0,1"/>
-                                        <Setter Property="BorderThickness" Value="0"/>
-                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>                                                                 
-                                    </Style>
-                                </ListBox.ItemContainerStyle>
-                            </ListBox>
-                        </DockPanel>
-                    </Border>
+            <!-- Pestañas Principales (Izquierda) -->
+            <TabControl Grid.Column="0" Background="#F2F7FF" BorderThickness="0" Margin="10,10,5,10">
+                
+                <!-- PESTAÑA 1: BIBLIA -->
+                <TabItem Header="Biblia" FontWeight="Bold" FontSize="14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                    <Grid Grid.Column="1" Margin="10,10,10,0">                           
-                        <Grid.RowDefinitions>                                                 
-                            <RowDefinition Height="Auto"/>                                    
+                        <Border Grid.Column="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Margin="0,10,10,0">                                    
+                            <DockPanel Margin="14">
+                                <TextBlock DockPanel.Dock="Top" Text="LIBROS DE LA BIBLIA" Foreground="#1769D2" FontWeight="Bold" FontSize="13" Margin="4,5,4,12"/>
+                                <ListBox x:Name="BooksList" BorderThickness="0" Background="Transparent" FontSize="14" Foreground="#172B4D" SelectionChanged="BooksList_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                    <ListBox.ItemContainerStyle>                                          
+                                        <Style TargetType="ListBoxItem">
+                                            <Setter Property="Padding" Value="9,7"/>
+                                            <Setter Property="Margin" Value="0,1"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>                                                                 
+                                        </Style>
+                                    </ListBox.ItemContainerStyle>
+                                </ListBox>
+                            </DockPanel>
+                        </Border>
+
+                        <Grid Grid.Column="1" Margin="10,10,0,0">                           
+                            <Grid.RowDefinitions>                                                 
+                                <RowDefinition Height="Auto"/>                                    
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>                            
+                            
+                            <!-- Buscador de Texto Global (Restaurado) -->
+                            <Border Grid.Row="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBox x:Name="SearchBox" Width="300" Height="30" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar palabra en toda la Biblia"/>
+                                    <Button Content="Buscar" Width="80" Height="30" Margin="8,0,0,0" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="SearchButton_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="1" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="LECTURA BÍBLICA" Foreground="#1769D2" FontSize="12" FontWeight="Bold"/>
+                                    <ScrollViewer MaxHeight="95" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
+                                        <WrapPanel x:Name="ChaptersPanel" Orientation="Horizontal" VerticalAlignment="Center"/>
+                                    </ScrollViewer>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="2" Background="#E8F0FE" BorderBrush="#C2D9F7" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="Libro:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="0,0,5,0"/>
+                                    <ComboBox x:Name="QuickBook" Width="180" Height="28" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" DropDownClosed="QuickBook_DropDownClosed" KeyDown="QuickBook_KeyDown" KeyUp="QuickBook_KeyUp" DisplayMemberPath="Human"/>
+                                    <TextBlock Text="Cap:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
+                                    <TextBox x:Name="QuickChapter" Width="50" Height="28" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput"/>
+                                    <TextBlock Text="Ver:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
+                                    <TextBox x:Name="QuickVerse" Width="50" Height="28" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput" KeyDown="QuickVerse_KeyDown"/>
+                                </StackPanel>
+                            </Border>
+                                                                                              
+                            <Border Grid.Row="3" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="20">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel x:Name="ContentPanel"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </TabItem>
+
+                <!-- PESTAÑA 2: TEXTO -->
+                <TabItem Header="Texto" FontWeight="Bold" FontSize="14">
+                    <Grid Margin="10,10,0,0">
+                        <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>                            
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Escribe el texto a proyectar (Anuncios, peticiones, etc.):" FontWeight="Bold" Margin="0,0,0,10" FontSize="16"/>
                         
-                        <Border Grid.Row="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="LECTURA BÍBLICA" Foreground="#1769D2" FontSize="12" FontWeight="Bold"/>
-                                <ScrollViewer MaxHeight="95" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-                                    <WrapPanel x:Name="ChaptersPanel" Orientation="Horizontal" VerticalAlignment="Center"/>
-                                </ScrollViewer>
-                            </StackPanel>
+                        <Border Grid.Row="1" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="20">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <WrapPanel Grid.Row="0" Margin="0,0,0,15">
+                                    <TextBlock Text="Fuente:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
+                                    <ComboBox x:Name="TextFontCombo" Width="150" Height="26" Margin="0,0,10,0">
+                                        <ComboBoxItem Content="Atkinson Hyperlegible (Bold)"/>
+                                        <ComboBoxItem Content="Roboto (Bold)"/>
+                                        <ComboBoxItem Content="Lato (Bold)"/>
+                                        <ComboBoxItem Content="Nunito (Bold)"/>
+                                        <ComboBoxItem Content="Arial (Bold)"/>
+                                        <ComboBoxItem Content="Segoe UI (Bold)" IsSelected="True"/>
+                                    </ComboBox>
+                                    <TextBlock Text="Tamaño:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
+                                    <ComboBox x:Name="TextSizeCombo" Width="60" Height="26" Margin="0,0,10,0">
+                                        <ComboBoxItem Content="40"/>
+                                        <ComboBoxItem Content="60"/>
+                                        <ComboBoxItem Content="80" IsSelected="True"/>
+                                        <ComboBoxItem Content="100"/>
+                                        <ComboBoxItem Content="120"/>
+                                    </ComboBox>
+                                    <CheckBox x:Name="TextUnderlineCheck" Content="Subrayado" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="Bold"/>
+                                    <Button Content="Fondo..." Width="70" Height="26" Background="#E0E0E0" Cursor="Hand" Click="SelectTextBg_Click"/>
+                                    <TextBlock x:Name="TextBgPathText" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="Gray" Text="Ninguno"/>
+                                </WrapPanel>
+                                <TextBox Grid.Row="1" x:Name="CustomTextBox" AcceptsReturn="True" TextWrapping="Wrap" FontSize="22" Padding="15" VerticalScrollBarVisibility="Auto" Background="#F9FBFF"/>
+                            </Grid>
                         </Border>
-
-                        <Border Grid.Row="1" Background="#E8F0FE" BorderBrush="#C2D9F7" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="Libro:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="0,0,5,0"/>
-                                <ComboBox x:Name="QuickBook" Width="180" Height="28" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" DropDownClosed="QuickBook_DropDownClosed" KeyDown="QuickBook_KeyDown" KeyUp="QuickBook_KeyUp" DisplayMemberPath="Human"/>
-                                <TextBlock Text="Cap:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
-                                <TextBox x:Name="QuickChapter" Width="50" Height="28" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput"/>
-                                <TextBlock Text="Ver:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
-                                <TextBox x:Name="QuickVerse" Width="50" Height="28" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput" KeyDown="QuickVerse_KeyDown"/>
-                            </StackPanel>
-                        </Border>
-                                                                                          
-                        <Border Grid.Row="2" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="20">
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                <StackPanel x:Name="ContentPanel"/>
-                            </ScrollViewer>
-                        </Border>
+                        
+                        <Button Grid.Row="2" Content="Proyectar Texto Ahora" Width="200" Height="40" HorizontalAlignment="Right" Margin="0,15,0,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ProjectTextButton_Click"/>
                     </Grid>
+                </TabItem>
 
-                    <Border Grid.Column="2" Background="#F2F7FF" CornerRadius="8" Margin="10,10,0,0">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="1*"/>
-                                <RowDefinition Height="10"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="1*"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            
-                            <TextBlock Grid.Row="0" Text="EN VIVO (PROYECTANDO)" Foreground="#D32F2F" FontSize="12" FontWeight="Bold" Margin="0,0,0,5"/>
-                            <Border Grid.Row="1" BorderBrush="#EF9A9A" BorderThickness="2" Background="Black">
-                                <Grid>
-                                    <Image x:Name="LiveBgImage" Stretch="UniformToFill" Visibility="Collapsed"/>
-                                    <Viewbox Stretch="Uniform">
-                                        <Grid Width="1920" Height="1080">
-                                            <Grid Margin="100,80,100,80">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="*"/>
-                                                    <RowDefinition Height="Auto"/>
-                                                </Grid.RowDefinitions>
-                                                <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
-                                                    <TextBlock x:Name="LiveVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
-                                                </Viewbox>
-                                                <TextBlock Grid.Row="1" x:Name="LiveCitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
-                                            </Grid>
-                                        </Grid>
-                                    </Viewbox>
-                                </Grid>
-                            </Border>
+                <!-- PESTAÑA 3: MEDIOS -->
+                <TabItem Header="Medios" FontWeight="Bold" FontSize="14">
+                    <TabControl Margin="10,10,0,0" Background="White">
+                        <TabItem Header="Imágenes">
+                            <Grid Margin="15">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                                    <Button Content="+ Importar Imagen" Width="150" Height="35" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ImportImage_Click"/>
+                                    <TextBlock Text="(Se guardan en la carpeta Media/Images)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray"/>
+                                </StackPanel>
+                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                    <WrapPanel x:Name="ImageGallery"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </TabItem>
+                        <TabItem Header="Videos">
+                            <Grid Margin="15">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                                    <Button Content="+ Importar Video" Width="150" Height="35" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ImportVideo_Click"/>
+                                    <TextBlock Text="(Formatos: MP4, WMV, AVI)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray"/>
+                                </StackPanel>
+                                <ListBox x:Name="VideoList" Grid.Row="1" FontSize="16" BorderThickness="0" MouseDoubleClick="VideoList_MouseDoubleClick"/>
+                            </Grid>
+                        </TabItem>
+                    </TabControl>
+                </TabItem>
 
-                            <TextBlock Grid.Row="3" Text="SIGUIENTE (PREVIA)" Foreground="#1976D2" FontSize="12" FontWeight="Bold" Margin="0,0,0,5"/>
-                            <Border Grid.Row="4" BorderBrush="#90CAF9" BorderThickness="2" Background="Black">
-                                <Grid>
-                                    <Image x:Name="NextBgImage" Stretch="UniformToFill" Visibility="Collapsed"/>
-                                    <Viewbox Stretch="Uniform">
-                                        <Grid Width="1920" Height="1080">
-                                            <Grid Margin="100,80,100,80">
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="*"/>
-                                                    <RowDefinition Height="Auto"/>
-                                                </Grid.RowDefinitions>
-                                                <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
-                                                    <TextBlock x:Name="NextVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
-                                                </Viewbox>
-                                                <TextBlock Grid.Row="1" x:Name="NextCitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
-                                            </Grid>
-                                        </Grid>
-                                    </Viewbox>
-                                </Grid>
-                            </Border>
+                <!-- PESTAÑA 4: ANDROID -->
+                <TabItem Header="Android (Puente)" FontWeight="Bold" FontSize="14">
+                    <Grid Margin="40">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="Conexión con App Android BibliaTV" FontSize="24" FontWeight="Bold" Foreground="#1769D2" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                            <TextBlock Text="Esta sección está reservada para el futuro desarrollo." FontSize="16" Foreground="Gray" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,10"/>
+                            <TextBlock Text="Aquí podrás conectar tu teléfono a la PC mediante Wi-Fi o cable para enviar versículos a proyectar remotamente." FontSize="14" Foreground="Gray" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="500"/>
+                            <Button Content="Buscar Dispositivos (Próximamente)" Width="250" Height="40" Margin="0,30,0,0" Background="#E0E0E0" BorderThickness="0" IsEnabled="False"/>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
 
-                            <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
-                                <Button Content="&lt; Anterior" Width="100" Height="30" Margin="0,0,10,0" Background="#E0E0E0" Foreground="#333" BorderThickness="0" Cursor="Hand" Click="PrevVerse_Click"/>
-                                <Button Content="Pasar a Vivo &gt;" Width="120" Height="30" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="NextVerse_Click"/>
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                </Grid>
-            </TabItem>
+            </TabControl>
 
-            <!-- PESTAÑA 2: TEXTO -->
-            <TabItem Header="Texto" FontWeight="Bold" FontSize="14">
-                <Grid Margin="20">
+            <!-- Panel Fijo de Proyección (Derecha) -->
+            <Border Grid.Column="1" Background="#F2F7FF" CornerRadius="8" Margin="5,10,10,10">
+                <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="1*"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="1*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Text="Escribe el texto a proyectar (Anuncios, peticiones, etc.):" FontWeight="Bold" Margin="0,0,0,10" FontSize="16"/>
                     
-                    <Border Grid.Row="1" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="20">
+                    <TextBlock Grid.Row="0" Text="EN VIVO (PROYECTANDO)" Foreground="#D32F2F" FontSize="12" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <Border Grid.Row="1" BorderBrush="#EF9A9A" BorderThickness="2" Background="Black">
                         <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <WrapPanel Grid.Row="0" Margin="0,0,0,15">
-                                <TextBlock Text="Fuente:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
-                                <ComboBox x:Name="TextFontCombo" Width="150" Height="26" Margin="0,0,10,0">
-                                    <ComboBoxItem Content="Atkinson Hyperlegible (Bold)"/>
-                                    <ComboBoxItem Content="Roboto (Bold)"/>
-                                    <ComboBoxItem Content="Lato (Bold)"/>
-                                    <ComboBoxItem Content="Nunito (Bold)"/>
-                                    <ComboBoxItem Content="Arial (Bold)"/>
-                                    <ComboBoxItem Content="Segoe UI (Bold)" IsSelected="True"/>
-                                </ComboBox>
-                                <TextBlock Text="Tamaño:" VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,5,0"/>
-                                <ComboBox x:Name="TextSizeCombo" Width="60" Height="26" Margin="0,0,10,0">
-                                    <ComboBoxItem Content="40"/>
-                                    <ComboBoxItem Content="60"/>
-                                    <ComboBoxItem Content="80" IsSelected="True"/>
-                                    <ComboBoxItem Content="100"/>
-                                    <ComboBoxItem Content="120"/>
-                                </ComboBox>
-                                <CheckBox x:Name="TextUnderlineCheck" Content="Subrayado" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="Bold"/>
-                                <Button Content="Fondo..." Width="70" Height="26" Background="#E0E0E0" Cursor="Hand" Click="SelectTextBg_Click"/>
-                                <TextBlock x:Name="TextBgPathText" VerticalAlignment="Center" Margin="5,0,0,0" Foreground="Gray" Text="Ninguno"/>
-                            </WrapPanel>
-                            <TextBox Grid.Row="1" x:Name="CustomTextBox" AcceptsReturn="True" TextWrapping="Wrap" FontSize="22" Padding="15" VerticalScrollBarVisibility="Auto" Background="#F9FBFF"/>
+                            <Image x:Name="LiveBgImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+                            <Viewbox Stretch="Uniform">
+                                <Grid Width="1920" Height="1080">
+                                    <Grid Margin="100,80,100,80">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
+                                            <TextBlock x:Name="LiveVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
+                                        </Viewbox>
+                                        <TextBlock Grid.Row="1" x:Name="LiveCitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
+                                    </Grid>
+                                </Grid>
+                            </Viewbox>
                         </Grid>
                     </Border>
-                    
-                    <Button Grid.Row="2" Content="Proyectar Texto Ahora" Width="200" Height="40" HorizontalAlignment="Right" Margin="0,15,0,0" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ProjectTextButton_Click"/>
-                </Grid>
-            </TabItem>
 
-            <!-- PESTAÑA 3: MEDIOS -->
-            <TabItem Header="Medios" FontWeight="Bold" FontSize="14">
-                <TabControl Margin="10" Background="White">
-                    <!-- Sub-pestaña: Imágenes -->
-                    <TabItem Header="Imágenes">
-                        <Grid Margin="15">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                                <Button Content="+ Importar Imagen" Width="150" Height="35" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ImportImage_Click"/>
-                                <TextBlock Text="(Las imágenes se guardan en la carpeta Media/Images)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray"/>
-                            </StackPanel>
-                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                                <WrapPanel x:Name="ImageGallery"/>
-                            </ScrollViewer>
+                    <TextBlock Grid.Row="3" Text="SIGUIENTE (PREVIA)" Foreground="#1976D2" FontSize="12" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <Border Grid.Row="4" BorderBrush="#90CAF9" BorderThickness="2" Background="Black">
+                        <Grid>
+                            <Image x:Name="NextBgImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+                            <Viewbox Stretch="Uniform">
+                                <Grid Width="1920" Height="1080">
+                                    <Grid Margin="100,80,100,80">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+                                        <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
+                                            <TextBlock x:Name="NextVerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120"/>
+                                        </Viewbox>
+                                        <TextBlock Grid.Row="1" x:Name="NextCitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
+                                    </Grid>
+                                </Grid>
+                            </Viewbox>
                         </Grid>
-                    </TabItem>
-                    <!-- Sub-pestaña: Videos -->
-                    <TabItem Header="Videos">
-                        <Grid Margin="15">
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="*"/>
-                            </Grid.RowDefinitions>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                                <Button Content="+ Importar Video" Width="150" Height="35" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="ImportVideo_Click"/>
-                                <TextBlock Text="(Formatos soportados: MP4, WMV, AVI)" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="Gray"/>
-                            </StackPanel>
-                            <ListBox x:Name="VideoList" Grid.Row="1" FontSize="16" BorderThickness="0" MouseDoubleClick="VideoList_MouseDoubleClick"/>
-                        </Grid>
-                    </TabItem>
-                </TabControl>
-            </TabItem>
+                    </Border>
 
-            <!-- PESTAÑA 4: ANDROID (Futuro) -->
-            <TabItem Header="Android (Puente)" FontWeight="Bold" FontSize="14">
-                <Grid Margin="40">
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="Conexión con App Android BibliaTV" FontSize="24" FontWeight="Bold" Foreground="#1769D2" HorizontalAlignment="Center" Margin="0,0,0,20"/>
-                        <TextBlock Text="Esta sección está reservada para el futuro desarrollo." FontSize="16" Foreground="Gray" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,10"/>
-                        <TextBlock Text="Aquí podrás conectar tu teléfono a la PC mediante Wi-Fi o cable para enviar versículos a proyectar remotamente." FontSize="14" Foreground="Gray" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="500"/>
-                        <Button Content="Buscar Dispositivos (Próximamente)" Width="250" Height="40" Margin="0,30,0,0" Background="#E0E0E0" BorderThickness="0" IsEnabled="False"/>
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
+                        <Button Content="&lt; Anterior" Width="100" Height="30" Margin="0,0,10,0" Background="#E0E0E0" Foreground="#333" BorderThickness="0" Cursor="Hand" Click="PrevVerse_Click"/>
+                        <Button Content="Pasar a Vivo &gt;" Width="120" Height="30" Background="#00C853" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="NextVerse_Click"/>
                     </StackPanel>
                 </Grid>
-            </TabItem>
-
-        </TabControl>
+            </Border>
+        </Grid>
     </Grid>
 </Window>
