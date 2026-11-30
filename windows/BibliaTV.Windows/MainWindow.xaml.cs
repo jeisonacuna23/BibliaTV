@@ -690,7 +690,7 @@ namespace BibliaTV.Windows
             }
         }
 
-        private void ApplyStyleToText(TextBlock textBlock, TextBlock citationBlock)
+        private void ApplyStyleToText(OutlinedTextBlock textBlock, TextBlock citationBlock)
         {
             string fontName = ProjectionSettings.FontName;
             FontFamily family = new FontFamily("Arial");
