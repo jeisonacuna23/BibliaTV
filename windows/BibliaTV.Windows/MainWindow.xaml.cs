@@ -32,6 +32,20 @@ namespace BibliaTV.Windows
             Loaded += MainWindow_Loaded;
         }
 
+        private BitmapImage LoadImageWithoutLock(string path)
+        {
+            BitmapImage image = new BitmapImage();
+            using (FileStream stream = File.OpenRead(path))
+            {
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.StreamSource = stream;
+                image.EndInit();
+                image.Freeze();
+            }
+            return image;
+        }
+
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             ProjectionSettings.Load();
@@ -458,7 +472,7 @@ namespace BibliaTV.Windows
 
             if (!string.IsNullOrEmpty(_selectedTextBg) && File.Exists(_selectedTextBg))
             {
-                LiveBgImage.Source = new BitmapImage(new Uri(_selectedTextBg));
+                LiveBgImage.Source = LoadImageWithoutLock(_selectedTextBg);
                 LiveBgImage.Visibility = Visibility.Visible;
             }
             else LiveBgImage.Visibility = Visibility.Collapsed;
@@ -480,7 +494,7 @@ namespace BibliaTV.Windows
                 var grid = new Grid { Margin = new Thickness(5), Width = 160, Height = 120 };
                 
                 var btn = new Button { Cursor = Cursors.Hand, Tag = file, Background = Brushes.Transparent, BorderThickness = new Thickness(0) };
-                var img = new Image { Source = new BitmapImage(new Uri(file)), Stretch = Stretch.Uniform };
+                var img = new Image { Source = LoadImageWithoutLock(file), Stretch = Stretch.Uniform };
                 btn.Content = img;
                 btn.Click += (s, ev) => ProjectImage(file);
                 
@@ -497,8 +511,23 @@ namespace BibliaTV.Windows
         {
             if (MessageBox.Show("¿Eliminar esta imagen?", "Confirmar", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             {
-                string path = (sender as Button).Tag.ToString();
-                if (File.Exists(path)) File.Delete(path);
+                Button deleteButton = sender as Button;
+                if (deleteButton == null || deleteButton.Tag == null) return;
+
+                string path = deleteButton.Tag.ToString();
+
+                ImageGallery.Children.Clear();
+
+                if (string.Equals(_selectedTextBg, path, StringComparison.OrdinalIgnoreCase))
+                {
+                    _selectedTextBg = "";
+                    LiveBgImage.Source = null;
+                    LiveBgImage.Visibility = Visibility.Collapsed;
+                }
+
+                if (File.Exists(path))
+                    File.Delete(path);
+
                 LoadImageGallery();
             }
         }
@@ -521,7 +550,7 @@ namespace BibliaTV.Windows
             
             LiveVerseText.Text = "";
             LiveCitationText.Text = "";
-            LiveBgImage.Source = new BitmapImage(new Uri(path));
+            LiveBgImage.Source = LoadImageWithoutLock(path);
             LiveBgImage.Visibility = Visibility.Visible;
             
             if (_projectionWindow != null && _projectionWindow.IsLoaded) _projectionWindow.ShowImage(path);
@@ -708,7 +737,7 @@ namespace BibliaTV.Windows
 
             if (!string.IsNullOrEmpty(ProjectionSettings.BackgroundImagePath) && File.Exists(ProjectionSettings.BackgroundImagePath))
             {
-                LiveBgImage.Source = new BitmapImage(new Uri(ProjectionSettings.BackgroundImagePath));
+                LiveBgImage.Source = LoadImageWithoutLock(ProjectionSettings.BackgroundImagePath);
                 LiveBgImage.Visibility = Visibility.Visible;
                 NextBgImage.Source = LiveBgImage.Source;
                 NextBgImage.Visibility = Visibility.Visible;

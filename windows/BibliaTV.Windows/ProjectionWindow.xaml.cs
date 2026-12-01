@@ -15,6 +15,20 @@ namespace BibliaTV.Windows
             ApplySettings();
         }
 
+        private BitmapImage LoadImageWithoutLock(string path)
+        {
+            BitmapImage image = new BitmapImage();
+            using (FileStream stream = File.OpenRead(path))
+            {
+                image.BeginInit();
+                image.CacheOption = BitmapCacheOption.OnLoad;
+                image.StreamSource = stream;
+                image.EndInit();
+                image.Freeze();
+            }
+            return image;
+        }
+
         public void ClearScreen()
         {
             VerseText.Text = "";
@@ -52,7 +66,7 @@ namespace BibliaTV.Windows
 
             if (!string.IsNullOrEmpty(ProjectionSettings.BackgroundImagePath) && File.Exists(ProjectionSettings.BackgroundImagePath))
             {
-                BgImage.Source = new BitmapImage(new Uri(ProjectionSettings.BackgroundImagePath));
+                BgImage.Source = LoadImageWithoutLock(ProjectionSettings.BackgroundImagePath);
                 BgImage.Visibility = Visibility.Visible;
             }
             else BgImage.Visibility = Visibility.Collapsed;
@@ -85,7 +99,7 @@ namespace BibliaTV.Windows
 
             if (!string.IsNullOrEmpty(bgPath) && File.Exists(bgPath))
             {
-                BgImage.Source = new BitmapImage(new Uri(bgPath));
+                BgImage.Source = LoadImageWithoutLock(bgPath);
                 BgImage.Visibility = Visibility.Visible;
             }
             else BgImage.Visibility = Visibility.Collapsed;
@@ -97,7 +111,7 @@ namespace BibliaTV.Windows
             VideoPlayer.Visibility = Visibility.Collapsed;
             TextCanvas.Visibility = Visibility.Collapsed;
             
-            BgImage.Source = new BitmapImage(new Uri(imagePath));
+            BgImage.Source = LoadImageWithoutLock(imagePath);
             BgImage.Visibility = Visibility.Visible;
         }
 
