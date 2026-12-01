@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
@@ -70,15 +71,57 @@ namespace BibliaTV.Windows
 
         private double CalculateVerseFontSize(string text)
         {
-            int length = string.IsNullOrWhiteSpace(text) ? 0 : text.Length;
+            if (string.IsNullOrWhiteSpace(text))
+                return 80;
 
-            if (length <= 70) return 120;
-            if (length <= 140) return 105;
-            if (length <= 230) return 90;
-            if (length <= 350) return 78;
-            if (length <= 500) return 68;
-            if (length <= 700) return 58;
-            return 50;
+            const double maxWidth = 1720.0;
+            const double maxHeight = 780.0;
+
+            double minFontSize = 20;
+            double maxFontSize = 600;
+            double bestFontSize = minFontSize;
+
+            Typeface typeface = new Typeface(
+                VerseText.FontFamily,
+                FontStyles.Normal,
+                FontWeights.Normal,
+                FontStretches.Normal);
+
+            double pixelsPerDip = VisualTreeHelper.GetDpi(VerseText).PixelsPerDip;
+
+            for (int i = 0; i < 28; i++)
+            {
+                double candidate = (minFontSize + maxFontSize) / 2;
+
+                FormattedText formatted = new FormattedText(
+                    text,
+                    CultureInfo.CurrentUICulture,
+                    VerseText.FlowDirection,
+                    typeface,
+                    candidate,
+                    VerseText.Foreground,
+                    pixelsPerDip);
+
+                formatted.MaxTextWidth = maxWidth;
+                formatted.TextAlignment = VerseText.TextAlignment;
+                formatted.LineHeight = candidate * 1.3;
+
+                bool fits =
+                    formatted.Height <= maxHeight &&
+                    formatted.WidthIncludingTrailingWhitespace <= maxWidth;
+
+                if (fits)
+                {
+                    bestFontSize = candidate;
+                    minFontSize = candidate;
+                }
+                else
+                {
+                    maxFontSize = candidate;
+                }
+            }
+
+            return bestFontSize;
         }
 
         public void UpdateVerse(string verseText, string citation)
