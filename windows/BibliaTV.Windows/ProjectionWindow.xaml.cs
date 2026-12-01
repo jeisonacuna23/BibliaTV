@@ -29,30 +29,68 @@ namespace BibliaTV.Windows
             return image;
         }
 
+        public void ReleaseVideo()
+        {
+            VideoPlayer.Stop();
+            VideoPlayer.Source = null;
+            VideoPlayer.Visibility = Visibility.Collapsed;
+            VideoPlayer.UpdateLayout();
+        }
+
+        public bool IsDisplayingVideo(string videoPath)
+        {
+            if (VideoPlayer.Source == null || string.IsNullOrWhiteSpace(videoPath))
+                return false;
+
+            try
+            {
+                return string.Equals(
+                    Path.GetFullPath(VideoPlayer.Source.LocalPath),
+                    Path.GetFullPath(videoPath),
+                    StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public void ClearScreen()
         {
             VerseText.Text = "";
             CitationText.Text = "";
             BgImage.Visibility = Visibility.Collapsed;
             TextCanvas.Visibility = Visibility.Collapsed;
-            VideoPlayer.Stop();
-            VideoPlayer.Visibility = Visibility.Collapsed;
+            ReleaseVideo();
             
             VerseText.Effect = null;
             VerseText.OutlineBrush = Brushes.Transparent;
             VerseText.OutlineThickness = 0;
         }
 
+        private double CalculateVerseFontSize(string text)
+        {
+            int length = string.IsNullOrWhiteSpace(text) ? 0 : text.Length;
+
+            if (length <= 70) return 120;
+            if (length <= 140) return 105;
+            if (length <= 230) return 90;
+            if (length <= 350) return 78;
+            if (length <= 500) return 68;
+            if (length <= 700) return 58;
+            return 50;
+        }
+
         public void UpdateVerse(string verseText, string citation)
         {
-            VideoPlayer.Stop();
-            VideoPlayer.Visibility = Visibility.Collapsed;
+            ReleaseVideo();
             TextCanvas.Visibility = Visibility.Visible;
             
             VerseText.Text = verseText;
             CitationText.Text = citation;
             VerseText.TextDecorations = null;
-            VerseText.FontSize = 80;
+            VerseText.FontSize = CalculateVerseFontSize(verseText);
+            VerseText.LineHeight = VerseText.FontSize * 1.3;
             
             // Efectos por defecto para la Biblia
             VerseText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 4, BlurRadius = 6, Opacity = 0.9 };
@@ -74,8 +112,7 @@ namespace BibliaTV.Windows
 
         public void UpdateCustomText(string verseText, string fontName, double size, bool isUnderline, string bgPath, Brush color, bool hasShadow, bool hasBorder)
         {
-            VideoPlayer.Stop();
-            VideoPlayer.Visibility = Visibility.Collapsed;
+            ReleaseVideo();
             TextCanvas.Visibility = Visibility.Visible;
             
             VerseText.Text = verseText;
@@ -90,6 +127,7 @@ namespace BibliaTV.Windows
 
             VerseText.FontFamily = family;
             VerseText.FontSize = size;
+            VerseText.LineHeight = size * 1.3;
             VerseText.TextDecorations = isUnderline ? TextDecorations.Underline : null;
             VerseText.Foreground = color;
             
@@ -107,8 +145,7 @@ namespace BibliaTV.Windows
 
         public void ShowImage(string imagePath)
         {
-            VideoPlayer.Stop();
-            VideoPlayer.Visibility = Visibility.Collapsed;
+            ReleaseVideo();
             TextCanvas.Visibility = Visibility.Collapsed;
             
             BgImage.Source = LoadImageWithoutLock(imagePath);
@@ -117,17 +154,18 @@ namespace BibliaTV.Windows
 
         public void PlayVideo(string videoPath)
         {
+            ReleaseVideo();
             TextCanvas.Visibility = Visibility.Collapsed;
             BgImage.Visibility = Visibility.Collapsed;
-            
-            VideoPlayer.Source = new Uri(videoPath);
+
+            VideoPlayer.Source = new Uri(Path.GetFullPath(videoPath));
             VideoPlayer.Visibility = Visibility.Visible;
             VideoPlayer.Play();
         }
 
         private void VideoPlayer_MediaEnded(object sender, RoutedEventArgs e)
         {
-            VideoPlayer.Stop();
+            ReleaseVideo();
         }
 
         public void ApplySettings()

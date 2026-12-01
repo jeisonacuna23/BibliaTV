@@ -19,6 +19,7 @@ namespace BibliaTV.Windows
         private int _currentVerseIndex = 0;
         private ProjectionWindow _projectionWindow;
         private List<BibliaItem> _currentVerses = new List<BibliaItem>();
+        private List<Border> _verseContainers = new List<Border>();
         private BibliaLibro _activeBook = null;
 
         private bool _isUpdatingQuickSearch = false;
@@ -29,6 +30,9 @@ namespace BibliaTV.Windows
         public MainWindow()
         {
             InitializeComponent();
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged += MainWindow_DisplaySettingsChanged;
+            this.Closed += MainWindow_Closed;
+
             Loaded += MainWindow_Loaded;
         }
 
@@ -184,6 +188,7 @@ namespace BibliaTV.Windows
 
             ContentPanel.Children.Clear();
             _currentVerses.Clear();
+            _verseContainers.Clear();
 
             foreach (BibliaItem item in libro.Chapters[_currentChapter - 1])
             {                                                                     
@@ -246,7 +251,17 @@ namespace BibliaTV.Windows
                         UpdatePresentationData();
                     };
 
-                    ContentPanel.Children.Add(verse);
+                    Border verseContainer = new Border
+                    {
+                        Background = Brushes.Transparent,
+                        BorderBrush = Brushes.Transparent,
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(5),
+                        Padding = new Thickness(3),
+                        Child = verse
+                    };
+                    _verseContainers.Add(verseContainer);
+                    ContentPanel.Children.Add(verseContainer);
                 }
             }
         }
@@ -344,6 +359,10 @@ namespace BibliaTV.Windows
             RenderChapter();
 
             _currentVerseIndex = _currentVerses.IndexOf(verso);
+            _isUpdatingQuickSearch = true;
+            QuickChapter.Text = _currentChapter.ToString();
+            QuickVerse.Text = (_currentVerseIndex + 1).ToString();
+            _isUpdatingQuickSearch = false;
             UpdatePresentationData();
         }
 
@@ -401,7 +420,7 @@ namespace BibliaTV.Windows
         {
             if (e.Key == Key.Enter)
             {
-                if (int.TryParse(QuickChapter.Text, out int cap) && cap >= 1 && cap <= _activeBook.Chapters.Count)
+                if (_activeBook != null && int.TryParse(QuickChapter.Text, out int cap) && cap >= 1 && cap <= _activeBook.Chapters.Count)
                 {
                     if (cap != _currentChapter)
                     {
@@ -570,24 +589,58 @@ namespace BibliaTV.Windows
         {
             Microsoft.Win32.OpenFileDialog ofd = new Microsoft.Win32.OpenFileDialog();
             ofd.Filter = "Videos|*.mp4;*.wmv;*.avi";
+
             if (ofd.ShowDialog() == true)
             {
                 string dest = Path.Combine(_mediaVideosPath, Path.GetFileName(ofd.FileName));
-                File.Copy(ofd.FileName, dest, true);
-                LoadVideoList();
+
+                try
+                {
+                    if (_projectionWindow != null && _projectionWindow.IsLoaded &&
+                        _projectionWindow.IsDisplayingVideo(dest))
+                    {
+                        _projectionWindow.ReleaseVideo();
+                    }
+
+                    File.Copy(ofd.FileName, dest, true);
+                    LoadVideoList();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("No se pudo importar el vídeo: " + ex.Message,
+                        "Error al importar", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
             }
         }
 
         private void DeleteVideo_Click(object sender, RoutedEventArgs e)
         {
-            if (VideoList.SelectedItem != null)
+            if (VideoList.SelectedItem == null)
+                return;
+
+            if (MessageBox.Show("¿Eliminar este video?", "Confirmar",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
+            string path = Path.Combine(_mediaVideosPath, VideoList.SelectedItem.ToString());
+
+            try
             {
-                if (MessageBox.Show("¿Eliminar este video?", "Confirmar", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                if (_projectionWindow != null && _projectionWindow.IsLoaded &&
+                    _projectionWindow.IsDisplayingVideo(path))
                 {
-                    string path = Path.Combine(_mediaVideosPath, VideoList.SelectedItem.ToString());
-                    if (File.Exists(path)) File.Delete(path);
-                    LoadVideoList();
+                    _projectionWindow.ReleaseVideo();
                 }
+
+                if (File.Exists(path))
+                    File.Delete(path);
+
+                LoadVideoList();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudo eliminar el vídeo: " + ex.Message,
+                    "Error al eliminar", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -633,37 +686,83 @@ namespace BibliaTV.Windows
 
         private void ProjectButton_Click(object sender, RoutedEventArgs e) { OpenProjectionWindow(); UpdatePresentationData(); }
 
+        private void MainWindow_DisplaySettingsChanged(object sender, EventArgs e)
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_projectionWindow != null && _projectionWindow.IsLoaded)
+                    MoveProjectionToBestScreen();
+            }));
+        }
+
+        private void MainWindow_Closed(object sender, EventArgs e)
+        {
+            Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= MainWindow_DisplaySettingsChanged;
+        }
+
+        private void MoveProjectionToBestScreen()
+        {
+            if (_projectionWindow == null || !_projectionWindow.IsLoaded)
+                return;
+
+            var screens = System.Windows.Forms.Screen.AllScreens;
+            var target = screens.FirstOrDefault(screen => !screen.Primary)
+                         ?? screens.FirstOrDefault(screen => screen.Primary);
+
+            if (target == null)
+                return;
+
+            _projectionWindow.WindowState = WindowState.Normal;
+            _projectionWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+            _projectionWindow.Left = target.Bounds.Left;
+            _projectionWindow.Top = target.Bounds.Top;
+            _projectionWindow.Width = target.Bounds.Width;
+            _projectionWindow.Height = target.Bounds.Height;
+            _projectionWindow.WindowState = WindowState.Maximized;
+        }
+
         private void OpenProjectionWindow()
         {
             if (_projectionWindow == null || !_projectionWindow.IsLoaded)
             {
                 _projectionWindow = new ProjectionWindow();
-                var screens = System.Windows.Forms.Screen.AllScreens;
-                if (screens.Length > 1)
-                {
-                    var secondary = screens.FirstOrDefault(s => !s.Primary);
-                    if (secondary != null)
-                    {
-                        _projectionWindow.WindowStartupLocation = WindowStartupLocation.Manual;
-                        _projectionWindow.Left = secondary.Bounds.Left;
-                        _projectionWindow.Top = secondary.Bounds.Top;
-                        _projectionWindow.Width = secondary.Bounds.Width;
-                        _projectionWindow.Height = secondary.Bounds.Height;
-                        _projectionWindow.WindowState = WindowState.Maximized;
-                    }
-                }
+                _projectionWindow.WindowStartupLocation = WindowStartupLocation.Manual;
+                _projectionWindow.WindowState = WindowState.Normal;
                 _projectionWindow.Show();
+                MoveProjectionToBestScreen();
             }
             else
             {
+                MoveProjectionToBestScreen();
                 _projectionWindow.Activate();
             }
+        }
+
+        private void UpdateVerseSelection()
+        {
+            if (_currentVerseIndex < 0 || _currentVerseIndex >= _verseContainers.Count)
+                return;
+
+            for (int i = 0; i < _verseContainers.Count; i++)
+            {
+                bool selected = i == _currentVerseIndex;
+                Border b = _verseContainers[i];
+                b.Background = selected ? new SolidColorBrush(Color.FromRgb(232, 240, 254)) : Brushes.Transparent;
+                b.BorderBrush = selected ? new SolidColorBrush(Color.FromRgb(23, 105, 210)) : Brushes.Transparent;
+                TextBlock t = b.Child as TextBlock;
+                if (t != null)
+                    t.Foreground = selected ? new SolidColorBrush(Color.FromRgb(20, 75, 145)) : new SolidColorBrush(Color.FromRgb(23, 43, 77));
+            }
+
+            _verseContainers[_currentVerseIndex].BringIntoView();
         }
 
         private void UpdatePresentationData()
         {
             BibliaLibro libro = BooksList.SelectedItem as BibliaLibro;
             if (libro == null || _currentVerseIndex < 0 || _currentVerseIndex >= _currentVerses.Count) return;
+
+            UpdateVerseSelection();
 
             // Actualizar En Vivo
             BibliaItem liveItem = _currentVerses[_currentVerseIndex];

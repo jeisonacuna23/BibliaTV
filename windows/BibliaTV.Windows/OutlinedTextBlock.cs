@@ -169,6 +169,9 @@ namespace BibliaTV.Windows
             if (!double.IsNaN(LineHeight) && LineHeight > 0)
 
             if (TextDecorations != null)
+                formatted.LineHeight = LineHeight;
+
+            if (TextDecorations != null)
                 formatted.SetTextDecorations(TextDecorations);
 
             return formatted;
