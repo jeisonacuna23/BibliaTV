@@ -44,8 +44,8 @@
         <!-- Contenedor Principal: Pestañas a la Izquierda, Panel de Proyección a la Derecha -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="2.2*"/>
+                <ColumnDefinition Width="1*"/>
             </Grid.ColumnDefinitions>
 
             <!-- Pestañas Principales (Izquierda) -->
@@ -55,8 +55,8 @@
                 <TabItem Header="Biblia" FontWeight="Bold" FontSize="14">
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="170"/>
-                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="0.85*" MinWidth="125"/>
+                            <ColumnDefinition Width="2.15*" MinWidth="280"/>
                         </Grid.ColumnDefinitions>
 
                         <Border Grid.Column="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Margin="0,10,10,0">                                    
@@ -84,10 +84,14 @@
                             </Grid.RowDefinitions>                            
                             
                             <Border Grid.Row="0" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBox x:Name="SearchBox" Width="220" Height="30" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar palabra en toda la Biblia"/>
-                                    <Button Content="Buscar" Width="80" Height="30" Margin="8,0,0,0" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="SearchButton_Click"/>
-                                </StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="SearchBox" Grid.Column="0" MinWidth="80" Height="30" FontSize="14" VerticalContentAlignment="Center" Padding="8,3" ToolTip="Buscar palabra en toda la Biblia"/>
+                                    <Button Grid.Column="1" Content="Buscar" Width="80" Height="30" Margin="8,0,0,0" Background="#1769D2" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Click="SearchButton_Click"/>
+                                </Grid>
                             </Border>
 
                             <Border Grid.Row="1" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
@@ -100,14 +104,14 @@
                             </Border>
 
                             <Border Grid.Row="2" Background="#E8F0FE" BorderBrush="#C2D9F7" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,12">
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="Libro:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="0,0,5,0"/>
-                                    <ComboBox x:Name="QuickBook" Width="145" Height="28" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" DropDownClosed="QuickBook_DropDownClosed" KeyDown="QuickBook_KeyDown" KeyUp="QuickBook_KeyUp" DisplayMemberPath="Human"/>
-                                    <TextBlock Text="Cap:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
-                                    <TextBox x:Name="QuickChapter" Width="50" Height="28" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput"/>
-                                    <TextBlock Text="Ver:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,0,5,0"/>
-                                    <TextBox x:Name="QuickVerse" Width="50" Height="28" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput" KeyDown="QuickVerse_KeyDown"/>
-                                </StackPanel>
+                                <WrapPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="Libro:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="0,4,5,4"/>
+                                    <ComboBox x:Name="QuickBook" Width="145" Height="28" Margin="0,2" IsEditable="True" IsTextSearchEnabled="False" StaysOpenOnEdit="True" DropDownClosed="QuickBook_DropDownClosed" KeyDown="QuickBook_KeyDown" KeyUp="QuickBook_KeyUp" DisplayMemberPath="Human"/>
+                                    <TextBlock Text="Cap:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,4,5,4"/>
+                                    <TextBox x:Name="QuickChapter" Width="50" Height="28" Margin="0,2" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput"/>
+                                    <TextBlock Text="Ver:" VerticalAlignment="Center" Foreground="#1769D2" FontWeight="Bold" Margin="10,4,5,4"/>
+                                    <TextBox x:Name="QuickVerse" Width="50" Height="28" Margin="0,2" VerticalContentAlignment="Center" PreviewTextInput="OnlyNumbers_PreviewTextInput" KeyDown="QuickVerse_KeyDown"/>
+                                </WrapPanel>
                             </Border>
                                                                                               
                             <Border Grid.Row="3" Background="White" BorderBrush="#D7E6FA" BorderThickness="1" CornerRadius="8" Padding="20">

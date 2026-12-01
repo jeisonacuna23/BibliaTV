@@ -240,16 +240,8 @@ namespace BibliaTV.Windows
 
                     verse.Inlines.Add(new System.Windows.Documents.Run(texto));
                     
-                    verse.MouseLeftButtonDown += (s, e) =>
-                    {
-                        _currentVerseIndex = _currentVerses.IndexOf(item);
-                        if (!_isUpdatingQuickSearch) {
-                            _isUpdatingQuickSearch = true;
-                            QuickVerse.Text = (_currentVerseIndex + 1).ToString();
-                            _isUpdatingQuickSearch = false;
-                        }
-                        UpdatePresentationData();
-                    };
+                    // El texto no intercepta el clic: lo recibe el contenedor completo.
+                    verse.IsHitTestVisible = false;
 
                     Border verseContainer = new Border
                     {
@@ -257,9 +249,29 @@ namespace BibliaTV.Windows
                         BorderBrush = Brushes.Transparent,
                         BorderThickness = new Thickness(1),
                         CornerRadius = new CornerRadius(5),
-                        Padding = new Thickness(3),
+                        Padding = new Thickness(5),
+                        Cursor = Cursors.Hand,
                         Child = verse
                     };
+
+                    verseContainer.MouseLeftButtonDown += (s, e) =>
+                    {
+                        int selectedIndex = _currentVerses.IndexOf(item);
+                        if (selectedIndex < 0) return;
+
+                        _currentVerseIndex = selectedIndex;
+
+                        if (!_isUpdatingQuickSearch)
+                        {
+                            _isUpdatingQuickSearch = true;
+                            QuickVerse.Text = (_currentVerseIndex + 1).ToString();
+                            _isUpdatingQuickSearch = false;
+                        }
+
+                        UpdatePresentationData();
+                        e.Handled = true;
+                    };
+
                     _verseContainers.Add(verseContainer);
                     ContentPanel.Children.Add(verseContainer);
                 }
