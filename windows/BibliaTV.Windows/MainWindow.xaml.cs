@@ -422,13 +422,14 @@ namespace BibliaTV.Windows
             OpenProjectionWindow();
             
             string text = CustomTextBox.Text;
-            string fontName = ((ComboBoxItem)TextFontCombo.SelectedItem).Content.ToString();
-            double fontSize = double.Parse(((ComboBoxItem)TextSizeCombo.SelectedItem).Content.ToString());
+            string fontName = (TextFontCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Nunito (Bold)";
+            string sizeText = (TextSizeCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "80";
+            double fontSize = double.TryParse(sizeText, out double parsedSize) ? parsedSize : 80;
             bool isUnderline = TextUnderlineCheck.IsChecked == true;
             bool hasShadow = TextShadowCheck.IsChecked == true;
             bool hasBorder = TextBorderCheck.IsChecked == true;
             
-            string colorName = ((ComboBoxItem)TextColorCombo.SelectedItem).Content.ToString();
+            string colorName = (TextColorCombo.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Blanco";
             Brush color = Brushes.White;
             if (colorName == "Amarillo") color = Brushes.Yellow;
             else if (colorName == "Cian") color = Brushes.Cyan;
