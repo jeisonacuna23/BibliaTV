@@ -69,13 +69,16 @@ namespace BibliaTV.Windows
             VerseText.OutlineThickness = 0;
         }
 
+        private BitmapImage _cachedBackgroundImage;
+        private string _cachedBackgroundPath;
+
         private double CalculateVerseFontSize(string text)
         {
             if (string.IsNullOrWhiteSpace(text))
                 return 80;
 
-            const double maxWidth = 1720.0;
-            const double maxHeight = 780.0;
+            const double maxWidth = 1872.0;
+            const double maxHeight = 900.0;
 
             double minFontSize = 20;
             double maxFontSize = 600;
@@ -89,7 +92,7 @@ namespace BibliaTV.Windows
 
             double pixelsPerDip = VisualTreeHelper.GetDpi(VerseText).PixelsPerDip;
 
-            for (int i = 0; i < 28; i++)
+            for (int i = 0; i < 14; i++)
             {
                 double candidate = (minFontSize + maxFontSize) / 2;
 
@@ -126,13 +129,14 @@ namespace BibliaTV.Windows
 
         public void UpdateVerse(string verseText, string citation)
         {
-            ReleaseVideo();
+            if (VideoPlayer.Source != null || VideoPlayer.Visibility == Visibility.Visible)
+                ReleaseVideo();
             TextCanvas.Visibility = Visibility.Visible;
             
             VerseText.Text = verseText;
             CitationText.Text = citation;
             VerseText.TextDecorations = null;
-            VerseText.FontSize = CalculateVerseFontSize(verseText);
+            VerseText.FontSize = 80;
             VerseText.LineHeight = VerseText.FontSize * 1.3;
             
             // Efectos por defecto para la Biblia
@@ -145,12 +149,24 @@ namespace BibliaTV.Windows
             CitationText.FontWeight = FontWeights.Bold;
             CitationText.Effect = new DropShadowEffect { Color = Colors.Black, Direction = 315, ShadowDepth = 3, BlurRadius = 4, Opacity = 0.8 };
 
-            if (!string.IsNullOrEmpty(ProjectionSettings.BackgroundImagePath) && File.Exists(ProjectionSettings.BackgroundImagePath))
+            string backgroundPath = ProjectionSettings.BackgroundImagePath;
+
+            if (!string.IsNullOrEmpty(backgroundPath) && File.Exists(backgroundPath))
             {
-                BgImage.Source = LoadImageWithoutLock(ProjectionSettings.BackgroundImagePath);
+                if (_cachedBackgroundImage == null ||
+                    !string.Equals(_cachedBackgroundPath, backgroundPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    _cachedBackgroundImage = LoadImageWithoutLock(backgroundPath);
+                    _cachedBackgroundPath = backgroundPath;
+                }
+
+                BgImage.Source = _cachedBackgroundImage;
                 BgImage.Visibility = Visibility.Visible;
             }
-            else BgImage.Visibility = Visibility.Collapsed;
+            else
+            {
+                BgImage.Visibility = Visibility.Collapsed;
+            }
         }
 
         public void UpdateCustomText(string verseText, string fontName, double size, bool isUnderline, string bgPath, Brush color, bool hasShadow, bool hasBorder)

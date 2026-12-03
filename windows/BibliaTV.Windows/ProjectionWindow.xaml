@@ -15,17 +15,17 @@
         <!-- Lienzo de Texto 16:9 -->
         <Viewbox x:Name="TextCanvas" Stretch="Uniform">
             <Grid Width="1920" Height="1080" Background="Transparent">
-                <Grid Margin="100,80,100,80">
+                <Grid Margin="24,24,24,24">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="*"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     
-                    <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Center">
-                        <local:OutlinedTextBlock x:Name="VerseText" MaxWidth="1720" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120" OutlineBrush="Transparent" OutlineThickness="0"/>
+                    <Viewbox Grid.Row="0" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                        <local:OutlinedTextBlock x:Name="VerseText" MaxWidth="1872" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" FontSize="80" LineHeight="120" OutlineBrush="Transparent" OutlineThickness="0"/>
                     </Viewbox>
                     
-                    <TextBlock Grid.Row="1" x:Name="CitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,40,0,0"/>
+                    <TextBlock Grid.Row="1" x:Name="CitationText" Foreground="#FFD700" FontSize="70" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,20,0,0"/>
                 </Grid>
             </Grid>
         </Viewbox>
