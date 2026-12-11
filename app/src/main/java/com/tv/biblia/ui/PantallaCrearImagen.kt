@@ -685,7 +685,7 @@ private fun guardarImagenBiblica(
 
         val factorAjuste = minOf(
             1f,
-            altoDisponible.toFloat() / altoTotal.coerceAtLeast(1)
+            altoDisponible.toFloat() / altoTotal.coerceAtLeast(1f)
         )
 
         val inicioTexto = (alto - altoTotal) / 2f
