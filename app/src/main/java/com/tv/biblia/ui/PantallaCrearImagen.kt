@@ -183,6 +183,7 @@ fun PantallaCrearImagen(
                 contentAlignment = Alignment.Center
             ) {
                 val anchoLienzo = minOf(maxWidth - 8.dp, maxHeight * 0.75f)
+                val anchoMaximoTexto = anchoLienzo - 36.dp
 
                 Box(
                     modifier = Modifier
@@ -225,7 +226,7 @@ fun PantallaCrearImagen(
                                     Text(
                                         text = textoActual,
                                         modifier = Modifier
-                                            .widthIn(max = maxWidth)
+                                            .widthIn(max = anchoMaximoTexto)
                                             .offset(
                                                 x = (dx * grosorContorno).dp,
                                                 y = (dy * grosorContorno).dp
@@ -240,7 +241,7 @@ fun PantallaCrearImagen(
 
                             Text(
                                 text = textoActual,
-                                modifier = Modifier.widthIn(max = maxWidth),
+                                modifier = Modifier.widthIn(max = anchoMaximoTexto),
                                 color = colorTexto,
                                 style = estiloTexto
                             )
@@ -256,7 +257,7 @@ fun PantallaCrearImagen(
                     ) {
                         Text(
                             text = referenciaActual,
-                            modifier = Modifier.widthIn(max = maxWidth),
+                            modifier = Modifier.widthIn(max = anchoMaximoTexto),
                             color = colorTexto,
                             fontFamily = fuente.familia,
                             fontSize = (tamanoTexto * 0.72f).sp,
@@ -283,7 +284,7 @@ fun PantallaCrearImagen(
                     ) {
                         Text(
                             text = versionActual,
-                            modifier = Modifier.widthIn(max = maxWidth),
+                            modifier = Modifier.widthIn(max = anchoMaximoTexto),
                             color = colorTexto.copy(alpha = 0.72f),
                             fontFamily = fuente.familia,
                             fontSize = 8.sp,
@@ -941,6 +942,6 @@ private fun guardarImagenBiblica(
         }
     } catch (error: Exception) {
         if (!bitmap.isRecycled) bitmap.recycle()
-        null
+        return null
     }
 }
