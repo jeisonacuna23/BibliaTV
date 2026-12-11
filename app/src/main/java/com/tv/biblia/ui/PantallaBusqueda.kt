@@ -188,6 +188,7 @@ private fun buscarPorCita(
     )
 }
 
+@Composable
 private fun textoConResaltado(
     texto: String,
     consulta: String
