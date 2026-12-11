@@ -13,6 +13,9 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,12 +36,16 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
 import androidx.core.content.res.ResourcesCompat
 import com.tv.biblia.R
@@ -52,6 +59,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private data class FondoImagen(
     val nombre: String,
@@ -82,6 +90,16 @@ fun PantallaCrearImagen(
 
     var textoActual by remember { mutableStateOf(texto) }
     var referenciaActual by remember { mutableStateOf(referencia) }
+    var versionActual by remember { mutableStateOf("REINA-VALERA 1960") }
+
+    // Posiciones normalizadas: el centro de cada elemento dentro del lienzo.
+    var posicionVersiculo by remember { mutableStateOf(Offset(0.5f, 0.38f)) }
+    var posicionReferencia by remember { mutableStateOf(Offset(0.5f, 0.64f)) }
+    var posicionVersion by remember { mutableStateOf(Offset(0.5f, 0.73f)) }
+
+    var elementoSeleccionado by remember { mutableStateOf("versiculo") }
+    var tamanoLienzo by remember { mutableStateOf(IntSize.Zero) }
+
 
     val fondos = listOf(
         FondoImagen("Marfil", Color(0xFFF8F1E7), Color(0xFF342D29)),
@@ -164,10 +182,7 @@ fun PantallaCrearImagen(
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                val anchoLienzo = minOf(
-                    maxWidth - 8.dp,
-                    maxHeight * 0.75f
-                )
+                val anchoLienzo = minOf(maxWidth - 8.dp, maxHeight * 0.75f)
 
                 Box(
                     modifier = Modifier
@@ -175,33 +190,31 @@ fun PantallaCrearImagen(
                         .aspectRatio(3f / 4f)
                         .clip(RoundedCornerShape(13.dp))
                         .background(fondo.color)
-                        .padding(horizontal = 18.dp, vertical = 16.dp),
-                    contentAlignment = Alignment.Center
+                        .padding(horizontal = 18.dp, vertical = 16.dp)
+                        .onSizeChanged { tamanoLienzo = it }
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = when (alineacion) {
-                            TextAlign.Start -> Alignment.Start
-                            TextAlign.End -> Alignment.End
-                            else -> Alignment.CenterHorizontally
-                        },
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        val estiloTexto = TextStyle(
-                            fontFamily = fuente.familia,
-                            fontSize = tamanoTexto.sp,
-                            lineHeight = (tamanoTexto * 1.43f).sp,
-                            fontWeight = FontWeight.Normal,
-                            textAlign = alineacion,
-                            shadow = if (sombraActiva) {
-                                Shadow(
-                                    color = Color.Black.copy(alpha = 0.35f),
-                                    offset = Offset(1.5f, 2.5f),
-                                    blurRadius = 4f
-                                )
-                            } else null
-                        )
+                    val estiloTexto = TextStyle(
+                        fontFamily = fuente.familia,
+                        fontSize = tamanoTexto.sp,
+                        lineHeight = (tamanoTexto * 1.43f).sp,
+                        fontWeight = FontWeight.Normal,
+                        textAlign = alineacion,
+                        shadow = if (sombraActiva) {
+                            Shadow(
+                                color = Color.Black.copy(alpha = 0.35f),
+                                offset = Offset(1.5f, 2.5f),
+                                blurRadius = 4f
+                            )
+                        } else null
+                    )
 
+                    ElementoImagenMovible(
+                        posicion = posicionVersiculo,
+                        tamanoLienzo = tamanoLienzo,
+                        seleccionado = elementoSeleccionado == "versiculo",
+                        alSeleccionar = { elementoSeleccionado = "versiculo" },
+                        alMover = { posicionVersiculo = it }
+                    ) {
                         Box {
                             if (contornoActivo) {
                                 listOf(
@@ -212,7 +225,7 @@ fun PantallaCrearImagen(
                                     Text(
                                         text = textoActual,
                                         modifier = Modifier
-                                            .fillMaxWidth()
+                                            .widthIn(max = maxWidth)
                                             .offset(
                                                 x = (dx * grosorContorno).dp,
                                                 y = (dy * grosorContorno).dp
@@ -227,17 +240,23 @@ fun PantallaCrearImagen(
 
                             Text(
                                 text = textoActual,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.widthIn(max = maxWidth),
                                 color = colorTexto,
                                 style = estiloTexto
                             )
                         }
+                    }
 
+                    ElementoImagenMovible(
+                        posicion = posicionReferencia,
+                        tamanoLienzo = tamanoLienzo,
+                        seleccionado = elementoSeleccionado == "referencia",
+                        alSeleccionar = { elementoSeleccionado = "referencia" },
+                        alMover = { posicionReferencia = it }
+                    ) {
                         Text(
                             text = referenciaActual,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 9.dp),
+                            modifier = Modifier.widthIn(max = maxWidth),
                             color = colorTexto,
                             fontFamily = fuente.familia,
                             fontSize = (tamanoTexto * 0.72f).sp,
@@ -253,12 +272,18 @@ fun PantallaCrearImagen(
                                 } else null
                             )
                         )
+                    }
 
+                    ElementoImagenMovible(
+                        posicion = posicionVersion,
+                        tamanoLienzo = tamanoLienzo,
+                        seleccionado = elementoSeleccionado == "version",
+                        alSeleccionar = { elementoSeleccionado = "version" },
+                        alMover = { posicionVersion = it }
+                    ) {
                         Text(
-                            text = "REINA-VALERA 1960",
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp),
+                            text = versionActual,
+                            modifier = Modifier.widthIn(max = maxWidth),
                             color = colorTexto.copy(alpha = 0.72f),
                             fontFamily = fuente.familia,
                             fontSize = 8.sp,
@@ -384,6 +409,16 @@ fun PantallaCrearImagen(
                                         )
                                     }
                                 }
+
+                                OutlinedTextField(
+                                    value = versionActual,
+                                    onValueChange = { versionActual = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("Versión bíblica", fontSize = 10.sp) },
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodySmall,
+                                    shape = RoundedCornerShape(9.dp)
+                                )
 
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -553,7 +588,11 @@ fun PantallaCrearImagen(
                                 alineacion = alineacion,
                                 sombraActiva = sombraActiva,
                                 contornoActivo = contornoActivo,
-                                grosorContorno = grosorContorno
+                                grosorContorno = grosorContorno,
+                                version = versionActual,
+                                posicionVersiculo = posicionVersiculo,
+                                posicionReferencia = posicionReferencia,
+                                posicionVersion = posicionVersion
                             )
                         }
 
@@ -609,6 +648,75 @@ fun PantallaCrearImagen(
     }
 }
 
+
+@Composable
+private fun ElementoImagenMovible(
+    posicion: Offset,
+    tamanoLienzo: IntSize,
+    seleccionado: Boolean,
+    alSeleccionar: () -> Unit,
+    alMover: (Offset) -> Unit,
+    contenido: @Composable () -> Unit
+) {
+    var tamanoElemento by remember { mutableStateOf(IntSize.Zero) }
+    val posicionActual by rememberUpdatedState(posicion)
+    val moverActual by rememberUpdatedState(alMover)
+    val seleccionarActual by rememberUpdatedState(alSeleccionar)
+
+    Box(
+        modifier = Modifier
+            .onSizeChanged { tamanoElemento = it }
+            .offset {
+                val espacioX = (tamanoLienzo.width - tamanoElemento.width).coerceAtLeast(0)
+                val espacioY = (tamanoLienzo.height - tamanoElemento.height).coerceAtLeast(0)
+                IntOffset(
+                    (posicion.x.coerceIn(0f, 1f) * espacioX).roundToInt(),
+                    (posicion.y.coerceIn(0f, 1f) * espacioY).roundToInt()
+                )
+            }
+            .clickable { seleccionarActual() }
+            .pointerInput(tamanoLienzo, tamanoElemento) {
+                detectDragGestures(
+                    onDragStart = { seleccionarActual() },
+                    onDrag = { cambio, desplazamiento ->
+                        cambio.consume()
+
+                        val espacioX =
+                            (tamanoLienzo.width - tamanoElemento.width).coerceAtLeast(0)
+                        val espacioY =
+                            (tamanoLienzo.height - tamanoElemento.height).coerceAtLeast(0)
+
+                        val actual = posicionActual
+
+                        val nuevoX = if (espacioX > 0) {
+                            (actual.x + desplazamiento.x / espacioX)
+                                .coerceIn(0f, 1f)
+                        } else 0f
+
+                        val nuevoY = if (espacioY > 0) {
+                            (actual.y + desplazamiento.y / espacioY)
+                                .coerceIn(0f, 1f)
+                        } else 0f
+
+                        moverActual(Offset(nuevoX, nuevoY))
+                    }
+                )
+            }
+            .then(
+                if (seleccionado) {
+                    Modifier.border(
+                        width = 1.5.dp,
+                        color = Color(0xFF8B5CF6),
+                        shape = RoundedCornerShape(5.dp)
+                    )
+                } else Modifier
+            )
+            .padding(if (seleccionado) 3.dp else 0.dp)
+    ) {
+        contenido()
+    }
+}
+
 private fun guardarImagenBiblica(
     context: android.content.Context,
     texto: String,
@@ -620,14 +728,18 @@ private fun guardarImagenBiblica(
     alineacion: TextAlign,
     sombraActiva: Boolean,
     contornoActivo: Boolean,
-    grosorContorno: Float
+    grosorContorno: Float,
+    version: String,
+    posicionVersiculo: Offset,
+    posicionReferencia: Offset,
+    posicionVersion: Offset
 ): Uri? {
     val ancho = 1080
     val alto = 1440
     val margen = 90
     val anchoTexto = ancho - margen * 2
-    val escala = ancho / 420f
     val altoDisponible = alto - margen * 2
+    val escala = ancho / 420f
 
     val bitmap = Bitmap.createBitmap(
         ancho,
@@ -679,11 +791,7 @@ private fun guardarImagenBiblica(
             }
         }
 
-        val distribucion = crearDistribucion(
-            texto,
-            pintura,
-            1.43f
-        )
+        val distribucion = crearDistribucion(texto, pintura, 1.43f)
 
         val pinturaReferencia = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colorTexto.toArgb()
@@ -713,47 +821,47 @@ private fun guardarImagenBiblica(
         }
 
         val distribucionVersion = crearDistribucion(
-            "REINA-VALERA 1960",
+            version,
             pinturaVersion
         )
 
-        val espacioReferencia = 9f * escala
-        val espacioVersion = 4f * escala
-
-        val altoTotal =
-            distribucion.height +
-            espacioReferencia +
-            distribucionReferencia.height +
-            espacioVersion +
-            distribucionVersion.height
-
-        val factorAjuste = minOf(
-            1f,
-            altoDisponible.toFloat() / altoTotal.coerceAtLeast(1f)
-        )
-
-        val inicioTexto = (alto - altoTotal) / 2f
-
         fun dibujarDistribucion(
             layout: StaticLayout,
-            pinturaDibujo: TextPaint,
-            posicionY: Float
+            posicion: Offset
         ) {
+            var izquierda = Float.MAX_VALUE
+            var derecha = Float.MIN_VALUE
+
+            for (i in 0 until layout.lineCount) {
+                izquierda = minOf(izquierda, layout.getLineLeft(i))
+                derecha = maxOf(derecha, layout.getLineRight(i))
+            }
+
+            val anchoVisible = (derecha - izquierda)
+                .coerceIn(0f, anchoTexto.toFloat())
+
+            val desplazamientoAlineacion = when (alineacionLayout) {
+                Layout.Alignment.ALIGN_CENTER ->
+                    (anchoTexto - anchoVisible) / 2f
+                Layout.Alignment.ALIGN_OPPOSITE ->
+                    anchoTexto - anchoVisible
+                else -> 0f
+            }
+
+            val espacioX = (anchoTexto - anchoVisible).coerceAtLeast(0f)
+            val espacioY = (altoDisponible - layout.height).coerceAtLeast(0)
+
+            val x = margen +
+                posicion.x.coerceIn(0f, 1f) * espacioX -
+                desplazamientoAlineacion
+
+            val y = margen +
+                posicion.y.coerceIn(0f, 1f) * espacioY
+
             canvas.save()
-            canvas.translate(margen.toFloat(), posicionY)
+            canvas.translate(x, y)
             layout.draw(canvas)
             canvas.restore()
-        }
-
-        canvas.save()
-
-        if (factorAjuste < 1f) {
-            canvas.scale(
-                factorAjuste,
-                factorAjuste,
-                ancho / 2f,
-                alto / 2f
-            )
         }
 
         if (contornoActivo) {
@@ -763,7 +871,6 @@ private fun guardarImagenBiblica(
                 } else {
                     android.graphics.Color.WHITE
                 }
-
                 style = Paint.Style.STROKE
                 strokeJoin = Paint.Join.ROUND
                 strokeWidth = grosorContorno * escala * 2f
@@ -778,36 +885,13 @@ private fun guardarImagenBiblica(
 
             dibujarDistribucion(
                 distribucionContorno,
-                pinturaContorno,
-                inicioTexto
+                posicionVersiculo
             )
         }
 
-        dibujarDistribucion(
-            distribucion,
-            pintura,
-            inicioTexto
-        )
-
-        val posicionReferencia =
-            inicioTexto + distribucion.height + espacioReferencia
-
-        dibujarDistribucion(
-            distribucionReferencia,
-            pinturaReferencia,
-            posicionReferencia
-        )
-
-        val posicionVersion =
-            posicionReferencia + distribucionReferencia.height + espacioVersion
-
-        dibujarDistribucion(
-            distribucionVersion,
-            pinturaVersion,
-            posicionVersion
-        )
-
-        canvas.restore()
+        dibujarDistribucion(distribucion, posicionVersiculo)
+        dibujarDistribucion(distribucionReferencia, posicionReferencia)
+        dibujarDistribucion(distribucionVersion, posicionVersion)
 
         val nombre = "BibliaTV_" +
             SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault())
@@ -852,8 +936,11 @@ private fun guardarImagenBiblica(
                 context.contentResolver.delete(it, null, null)
             }
             null
+        } finally {
+            bitmap.recycle()
         }
-    } finally {
-        bitmap.recycle()
+    } catch (error: Exception) {
+        if (!bitmap.isRecycled) bitmap.recycle()
+        null
     }
 }
