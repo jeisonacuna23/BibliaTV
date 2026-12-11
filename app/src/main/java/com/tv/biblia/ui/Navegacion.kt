@@ -1,17 +1,15 @@
 package com.tv.biblia.ui
 
-import androidx.compose.animation.ExitTransition
-
 import androidx.compose.animation.EnterTransition
-
+import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -19,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -29,18 +28,21 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.tv.biblia.R
 import com.tv.biblia.storage.LecturaStore
-import com.tv.biblia.theme.AzulClaro
-import com.tv.biblia.theme.AzulPrimario
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 object Rutas {
+    const val INICIO = "inicio"
     const val LIBROS = "libros"
     const val CAPITULOS = "capitulos/{usfmLibro}"
     const val BUSQUEDA = "busqueda"
     const val PROVERBIOS = "proverbios"
-    const val VERSICULOS = "versiculos/{usfmLibro}/{numeroCapitulo}?verso={verso}"
+    const val INFORMACION = "informacion"
+    const val CONFIGURACION = "configuracion"
+    const val CREAR_IMAGEN = "crear-imagen"
+    const val VERSICULOS =
+        "versiculos/{usfmLibro}/{numeroCapitulo}?verso={verso}"
 
     fun capitulos(usfm: String) = "capitulos/$usfm"
 
@@ -52,17 +54,23 @@ object Rutas {
 }
 
 @Composable
-fun AppBiblia(viewModel: BibliaViewModel = viewModel()) {
+fun AppBiblia(
+    temaId: Int,
+    tamanoFuente: Int,
+    fuenteId: Int,
+    onTemaChange: (Int) -> Unit,
+    onTamanoFuenteChange: (Int) -> Unit,
+    onFuenteChange: (Int) -> Unit,
+    viewModel: BibliaViewModel = viewModel()
+) {
     val estado by viewModel.estado.collectAsState()
     val navController = rememberNavController()
-    val context = androidx.compose.ui.platform.LocalContext.current
+    val context = LocalContext.current
 
     when (val e = estado) {
         is BibliaUiState.Cargando -> {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(AzulClaro),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
@@ -75,14 +83,12 @@ fun AppBiblia(viewModel: BibliaViewModel = viewModel()) {
                         modifier = Modifier.size(190.dp),
                         contentScale = ContentScale.Fit
                     )
-
                     Text(
                         text = "Preparando tu Biblia...",
-                        color = AzulPrimario
+                        color = MaterialTheme.colorScheme.primary
                     )
-
                     CircularProgressIndicator(
-                        color = AzulPrimario
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -102,12 +108,35 @@ fun AppBiblia(viewModel: BibliaViewModel = viewModel()) {
 
             NavHost(
                 navController = navController,
-                startDestination = Rutas.LIBROS,
+                startDestination = Rutas.INICIO,
                 enterTransition = { EnterTransition.None },
                 exitTransition = { ExitTransition.None },
                 popEnterTransition = { EnterTransition.None },
                 popExitTransition = { ExitTransition.None }
             ) {
+                composable(Rutas.INICIO) {
+                    PantallaInicio(
+                        onBiblia = {
+                            navController.navigate(Rutas.LIBROS)
+                        },
+                        onBuscar = {
+                            navController.navigate(Rutas.BUSQUEDA)
+                        },
+                        onVersiculo = {
+                            navController.navigate(Rutas.PROVERBIOS)
+                        },
+                        onInformacion = {
+                            navController.navigate(Rutas.INFORMACION)
+                        },
+                        onCrearImagen = {
+                            navController.navigate(Rutas.CREAR_IMAGEN)
+                        },
+                        onConfiguracion = {
+                            navController.navigate(Rutas.CONFIGURACION)
+                        }
+                    )
+                }
+
                 composable(Rutas.LIBROS) {
                     PantallaLibros(
                         libros = libros,
@@ -119,12 +148,43 @@ fun AppBiblia(viewModel: BibliaViewModel = viewModel()) {
                         },
                         onProverbioClick = {
                             navController.navigate(Rutas.PROVERBIOS)
+                        },
+                        onBack = {
+                            navController.popBackStack()
                         }
                     )
                 }
 
+                composable(Rutas.INFORMACION) {
+                    PantallaInformacion(
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable(Rutas.CONFIGURACION) {
+                    PantallaConfiguracion(
+                        temaId = temaId,
+                        tamanoFuente = tamanoFuente,
+                        fuenteId = fuenteId,
+                        onTemaChange = onTemaChange,
+                        onTamanoFuenteChange = onTamanoFuenteChange,
+                        onFuenteChange = onFuenteChange,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable(Rutas.CREAR_IMAGEN) {
+                    PantallaCrearImagen(
+                        texto = "",
+                        referencia = "",
+                        onBack = { navController.popBackStack() },
+                        editable = true
+                    )
+                }
+
                 composable(Rutas.PROVERBIOS) {
-                    val libroProverbios = libros.firstOrNull { it.usfm == "PRO" }
+                    val libroProverbios =
+                        libros.firstOrNull { it.usfm == "PRO" }
 
                     if (libroProverbios != null) {
                         PantallaProverbio(
@@ -163,7 +223,6 @@ fun AppBiblia(viewModel: BibliaViewModel = viewModel()) {
                 ) { backStackEntry ->
                     val usfm = backStackEntry.arguments
                         ?.getString("usfmLibro").orEmpty()
-
                     val libro = libros.firstOrNull { it.usfm == usfm }
 
                     if (libro != null) {
@@ -173,7 +232,6 @@ fun AppBiblia(viewModel: BibliaViewModel = viewModel()) {
                                 CoroutineScope(Dispatchers.IO).launch {
                                     LecturaStore.guardar(context, libro.usfm, num)
                                 }
-
                                 navController.navigate(
                                     Rutas.versiculos(libro.usfm, num)
                                 )
@@ -200,13 +258,10 @@ fun AppBiblia(viewModel: BibliaViewModel = viewModel()) {
                 ) { backStackEntry ->
                     val usfm = backStackEntry.arguments
                         ?.getString("usfmLibro").orEmpty()
-
                     val num = backStackEntry.arguments
                         ?.getInt("numeroCapitulo") ?: 1
-
                     val verso = backStackEntry.arguments
                         ?.getInt("verso")?.takeIf { it > 0 }
-
                     val libro = libros.firstOrNull { it.usfm == usfm }
 
                     if (libro != null) {

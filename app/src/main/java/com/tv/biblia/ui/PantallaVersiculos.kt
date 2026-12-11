@@ -58,10 +58,6 @@ import androidx.compose.ui.unit.sp
 import com.tv.biblia.R
 import com.tv.biblia.data.Item
 import com.tv.biblia.data.Libro
-import com.tv.biblia.theme.AzulBarra
-import com.tv.biblia.theme.AzulClaro
-import com.tv.biblia.theme.AzulPrimario
-import com.tv.biblia.theme.AzulSeleccion
 
 private val FontAwesome = FontFamily(
     Font(R.font.fa_solid_900)
@@ -137,7 +133,7 @@ fun PantallaVersiculos(
         )
     } else {
         Scaffold(
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
                 TopAppBar(
                     title = {
@@ -195,7 +191,7 @@ fun PantallaVersiculos(
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = AzulBarra,
+                        containerColor = MaterialTheme.colorScheme.primary,
                         titleContentColor = Color.White,
                         navigationIconContentColor = Color.White,
                         actionIconContentColor = Color.White
@@ -206,7 +202,7 @@ fun PantallaVersiculos(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(AzulBarra)
+                        .background(MaterialTheme.colorScheme.primary)
                         .padding(horizontal = 24.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -306,7 +302,7 @@ private fun RenderItem(
                 text = item.texto.uppercase(),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.ExtraBold,
-                color = AzulPrimario,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
             )
         }
@@ -317,7 +313,7 @@ private fun RenderItem(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
                     .background(
-                        if (seleccionado) AzulSeleccion else Color.Transparent
+                        if (seleccionado) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
                     )
                     .combinedClickable(
                         onClick = onClick,
@@ -328,7 +324,7 @@ private fun RenderItem(
                 Text(
                     text = "${item.numeroVersiculo ?: ""} ",
                     fontWeight = FontWeight.Bold,
-                    color = AzulPrimario,
+                    color = MaterialTheme.colorScheme.primary,
                     fontSize = 14.sp
                 )
 
@@ -336,8 +332,8 @@ private fun RenderItem(
                     text = item.texto,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    lineHeight = 32.sp,
-                    color = Color(0xFF172B4D)
+                    lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,10 +84,13 @@ private data class FuenteImagen(
 fun PantallaCrearImagen(
     texto: String,
     referencia: String,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    editable: Boolean = false
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var textoActual by remember { mutableStateOf(texto) }
+    var referenciaActual by remember { mutableStateOf(referencia) }
 
     val fondos = listOf(
         FondoImagen("Marfil", Color(0xFFF8F1E7), Color(0xFF342D29)),
@@ -139,6 +143,23 @@ fun PantallaCrearImagen(
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+            if (editable) {
+                OutlinedTextField(
+                    value = textoActual,
+                    onValueChange = { textoActual = it },
+                    label = { Text("Texto bíblico") },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 3
+                )
+                OutlinedTextField(
+                    value = referenciaActual,
+                    onValueChange = { referenciaActual = it },
+                    label = { Text("Referencia bíblica") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+            }
+
             Text(
                 text = "Vista previa",
                 style = MaterialTheme.typography.titleMedium,
@@ -160,7 +181,7 @@ fun PantallaCrearImagen(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = texto,
+                        text = textoActual,
                         color = fondo.colorTexto,
                         fontFamily = fuente.familia,
                         fontSize = 19.sp,
@@ -170,7 +191,7 @@ fun PantallaCrearImagen(
                     )
 
                     Text(
-                        text = referencia,
+                        text = referenciaActual,
                         modifier = Modifier.padding(top = 28.dp),
                         color = fondo.colorTexto,
                         fontFamily = fuente.familia,
@@ -272,8 +293,8 @@ fun PantallaCrearImagen(
                         val resultado = withContext(Dispatchers.IO) {
                             guardarImagenBiblica(
                                 context = context,
-                                texto = texto,
-                                referencia = referencia,
+                                texto = textoActual,
+                                referencia = referenciaActual,
                                 colorFondo = fondo.color,
                                 colorTexto = fondo.colorTexto,
                                 fuenteId = fuente.recurso
@@ -289,7 +310,7 @@ fun PantallaCrearImagen(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !guardando,
+                enabled = !guardando && textoActual.isNotBlank(),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 if (guardando) {

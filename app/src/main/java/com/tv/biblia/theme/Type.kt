@@ -8,13 +8,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.tv.biblia.R
 
-// Tipografía original de BibliaTV
 val Nunito = FontFamily(
     Font(R.font.nunito_regular),
     Font(R.font.nunito_bold, FontWeight.Bold)
 )
 
-// Tipografías disponibles para el creador de imágenes
 val Lora = FontFamily(
     Font(R.font.lora)
 )
@@ -27,29 +25,50 @@ val Montserrat = FontFamily(
     Font(R.font.montserrat)
 )
 
-// Tipografía general de la aplicación: se conserva Nunito
-val BibliaTypography = Typography(
+val FuentesBiblia = listOf(
+    Nunito,
+    Lora,
+    PlayfairDisplay,
+    Montserrat
+)
 
+val BibliaTypography = Typography(
     titleLarge = TextStyle(
         fontFamily = Nunito,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp
     ),
-
     titleMedium = TextStyle(
         fontFamily = Nunito,
         fontWeight = FontWeight.SemiBold,
         fontSize = 18.sp
     ),
-
     bodyLarge = TextStyle(
         fontFamily = Nunito,
         fontSize = 20.sp,
         lineHeight = 34.sp
     ),
-
     bodyMedium = TextStyle(
         fontFamily = Nunito,
         fontSize = 18.sp
     )
 )
+
+fun obtenerTipografiaBiblia(
+    tamanoFuente: Int,
+    fuenteId: Int
+): Typography {
+    val familia = FuentesBiblia.getOrElse(fuenteId) {
+        Nunito
+    }
+
+    val tamano = tamanoFuente.coerceIn(16, 30)
+
+    return BibliaTypography.copy(
+        bodyLarge = BibliaTypography.bodyLarge.copy(
+            fontFamily = familia,
+            fontSize = tamano.sp,
+            lineHeight = (tamano * 1.6f).sp
+        )
+    )
+}

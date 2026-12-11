@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,9 +42,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.tv.biblia.data.Libro
-import com.tv.biblia.theme.AzulBarra
-import com.tv.biblia.theme.AzulClaro
-import com.tv.biblia.theme.AzulPrimario
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -231,7 +229,7 @@ private fun textoConResaltado(
 
             withStyle(
                 SpanStyle(
-                    background = AzulBarra,
+                    background = MaterialTheme.colorScheme.primary,
                     color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
@@ -298,7 +296,7 @@ fun PantallaBusqueda(
         .matches(consulta.trim())
 
     Scaffold(
-        containerColor = AzulClaro,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("Buscar en la Biblia") },
@@ -311,7 +309,7 @@ fun PantallaBusqueda(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulBarra,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = Color.White,
                     navigationIconContentColor = Color.White
                 )
@@ -407,7 +405,7 @@ fun PantallaBusqueda(
                     else ->
                         "${resultados.size} coincidencias en ${grupos.size} libros."
                 },
-                color = AzulPrimario,
+                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.padding(vertical = 12.dp)
             )
 
@@ -425,7 +423,7 @@ fun PantallaBusqueda(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White)
+                            .background(MaterialTheme.colorScheme.surface)
                     ) {
                         Row(
                             modifier = Modifier
@@ -443,12 +441,12 @@ fun PantallaBusqueda(
                         ) {
                             Text(
                                 text = "${grupo.libro.human} · ${grupo.resultados.size} coincidencias",
-                                color = AzulPrimario,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = if (expandido) "−" else "+",
-                                color = AzulPrimario,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -459,7 +457,7 @@ fun PantallaBusqueda(
                                     headlineContent = {
                                         Text(
                                             "${resultado.libro.human} ${resultado.capitulo}:${resultado.versiculo}",
-                                            color = AzulPrimario
+                                            color = MaterialTheme.colorScheme.primary
                                         )
                                     },
                                     supportingContent = {

@@ -31,10 +31,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tv.biblia.data.Libro
-import com.tv.biblia.theme.AzulBarra
-import com.tv.biblia.theme.AzulBorde
-import com.tv.biblia.theme.AzulClaro
-import com.tv.biblia.theme.AzulPrimario
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,7 +40,7 @@ fun PantallaCapitulos(
     onBack: () -> Unit
 ) {
     Scaffold(
-        containerColor = AzulClaro,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text(libro.human) },
@@ -57,7 +53,7 @@ fun PantallaCapitulos(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulBarra,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = Color.White,
                     navigationIconContentColor = Color.White
                 )
@@ -77,9 +73,9 @@ fun PantallaCapitulos(
                         .aspectRatio(1f)
                         .clickable { onCapituloClick(num) },
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, AzulBorde),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     colors = CardDefaults.cardColors(
-                        containerColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.surface
                     ),
                     elevation = CardDefaults.cardElevation(
                         defaultElevation = 2.dp
@@ -91,7 +87,7 @@ fun PantallaCapitulos(
                     ) {
                         Text(
                             text = num.toString(),
-                            color = AzulPrimario,
+                            color = MaterialTheme.colorScheme.primary,
                             fontSize = 16.sp,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
                             style = MaterialTheme.typography.titleMedium

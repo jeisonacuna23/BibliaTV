@@ -36,9 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tv.biblia.data.Libro
-import com.tv.biblia.theme.AzulBarra
-import com.tv.biblia.theme.AzulClaro
-import com.tv.biblia.theme.AzulPrimario
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -107,7 +104,7 @@ fun PantallaProverbio(
     }
 
     Scaffold(
-        containerColor = AzulClaro,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("Proverbios del día") },
@@ -120,7 +117,7 @@ fun PantallaProverbio(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulBarra,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = Color.White,
                     navigationIconContentColor = Color.White
                 )
@@ -139,7 +136,7 @@ fun PantallaProverbio(
 
             Text(
                 text = "SABIDURÍA PARA CADA DÍA",
-                color = AzulPrimario,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.labelLarge
             )
@@ -163,7 +160,7 @@ fun PantallaProverbio(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            Color.White,
+                            MaterialTheme.colorScheme.surface,
                             RoundedCornerShape(20.dp)
                         )
                         .padding(24.dp),
@@ -172,14 +169,14 @@ fun PantallaProverbio(
 
                     Text(
                         text = "«",
-                        color = AzulPrimario,
+                        color = MaterialTheme.colorScheme.primary,
                         fontSize = 48.sp,
                         fontWeight = FontWeight.Bold
                     )
 
                     Text(
                         text = actual.texto,
-                        color = Color(0xFF172B4D),
+                        color = MaterialTheme.colorScheme.onSurface,
                         fontSize = 21.sp,
                         lineHeight = 32.sp,
                         fontWeight = FontWeight.Medium,
@@ -190,7 +187,7 @@ fun PantallaProverbio(
 
                     Text(
                         text = "Proverbios ${actual.capitulo}:$referenciaNumeros",
-                        color = AzulPrimario,
+                        color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp
                     )
@@ -199,7 +196,7 @@ fun PantallaProverbio(
 
                     Text(
                         text = "Reina-Valera 1960",
-                        color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 13.sp
                     )
                 }
@@ -220,7 +217,7 @@ fun PantallaProverbio(
                         .height(54.dp),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AzulPrimario
+                        containerColor = MaterialTheme.colorScheme.primary
                     )
                 ) {
                     Text(
@@ -232,7 +229,7 @@ fun PantallaProverbio(
             } else {
                 Text(
                     text = "No se encontraron versículos de Proverbios.",
-                    color = AzulPrimario,
+                    color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center
                 )
             }

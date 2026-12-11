@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
@@ -18,9 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.tv.biblia.data.Libro
-import com.tv.biblia.theme.AzulBarra
-import com.tv.biblia.theme.AzulClaro
-import com.tv.biblia.theme.AzulPrimario
 
 private data class GrupoLibros(
     val titulo: String,
@@ -48,7 +46,8 @@ fun PantallaLibros(
     libros: List<Libro>,
     onLibroClick: (Libro) -> Unit,
     onSearchClick: () -> Unit,
-    onProverbioClick: () -> Unit
+    onProverbioClick: () -> Unit,
+    onBack: (() -> Unit)? = null
 ) {
     var testamentoSeleccionado by remember { mutableStateOf(0) }
     var menuAbierto by remember { mutableStateOf(false) }
@@ -62,9 +61,19 @@ fun PantallaLibros(
     val librosPorCodigo = libros.associateBy { it.usfm }
 
     Scaffold(
-        containerColor = AzulClaro,
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = { onBack() }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Volver al menú"
+                            )
+                        }
+                    }
+                },
                 title = { Text("BibliaTV") },
                 actions = {
                     IconButton(onClick = onSearchClick) {
@@ -99,7 +108,7 @@ fun PantallaLibros(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AzulBarra,
+                    containerColor = MaterialTheme.colorScheme.primary,
                     titleContentColor = Color.White,
                     actionIconContentColor = Color.White
                 )
@@ -116,7 +125,7 @@ fun PantallaLibros(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(AzulBarra)
+                    .background(MaterialTheme.colorScheme.primary)
                     .padding(horizontal = 8.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -143,7 +152,7 @@ fun PantallaLibros(
                     ) {
                         Text(
                             text = titulo,
-                            color = if (seleccionado) AzulPrimario else Color.White,
+                            color = if (seleccionado) MaterialTheme.colorScheme.primary else Color.White,
                             fontWeight = if (seleccionado) {
                                 FontWeight.Bold
                             } else {
@@ -170,7 +179,7 @@ fun PantallaLibros(
                         item(key = "grupo_${grupo.titulo}") {
                             Text(
                                 text = grupo.titulo,
-                                color = AzulPrimario,
+                                color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold,
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(
@@ -191,7 +200,7 @@ fun PantallaLibros(
                                 headlineContent = {
                                     Text(
                                         text = libro.human,
-                                        color = AzulPrimario
+                                        color = MaterialTheme.colorScheme.primary
                                     )
                                 },
                                 modifier = Modifier.clickable {
@@ -200,7 +209,7 @@ fun PantallaLibros(
                             )
 
                             HorizontalDivider(
-                                color = Color(0xFFDCE8F5)
+                                color = MaterialTheme.colorScheme.outlineVariant
                             )
                         }
                     }

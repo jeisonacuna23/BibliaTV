@@ -3,7 +3,6 @@ package com.tv.biblia
 import android.os.Bundle
 import android.os.Process
 import android.util.Log
-import android.graphics.Color as AndroidColor
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,10 +15,18 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tv.biblia.storage.PreferenciasBiblia
 import com.tv.biblia.theme.BibliaTVTheme
+import com.tv.biblia.theme.PaletasBiblia
 import com.tv.biblia.ui.AppBiblia
 import java.io.File
 import kotlin.system.exitProcess
@@ -47,8 +54,6 @@ class MainActivity : ComponentActivity() {
 
         super.onCreate(savedInstanceState)
 
-        window.statusBarColor = AndroidColor.rgb(21, 88, 176)
-        window.navigationBarColor = AndroidColor.rgb(21, 88, 176)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -61,12 +66,54 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            BibliaTVTheme {
+            var temaId by remember {
+                mutableIntStateOf(PreferenciasBiblia.leerTema(this@MainActivity))
+            }
+            var tamanoFuente by remember {
+                mutableIntStateOf(
+                    PreferenciasBiblia.leerTamanoFuente(this@MainActivity)
+                )
+            }
+            var fuenteId by remember {
+                mutableIntStateOf(PreferenciasBiblia.leerFuente(this@MainActivity))
+            }
+
+            SideEffect {
+                val colorBarra = PaletasBiblia.getOrElse(temaId) {
+                    PaletasBiblia[0]
+                }.barra.toArgb()
+                window.statusBarColor = colorBarra
+                window.navigationBarColor = colorBarra
+            }
+
+            BibliaTVTheme(
+                temaId = temaId,
+                tamanoFuente = tamanoFuente,
+                fuenteId = fuenteId
+            ) {
                 Surface(modifier = Modifier.fillMaxSize()) {
                     if (!informe.isNullOrBlank()) {
                         InformeError(informe)
                     } else {
-                        AppBiblia()
+                        AppBiblia(
+                            temaId = temaId,
+                            tamanoFuente = tamanoFuente,
+                            fuenteId = fuenteId,
+                            onTemaChange = {
+                                temaId = it
+                                PreferenciasBiblia.guardarTema(this@MainActivity, it)
+                            },
+                            onTamanoFuenteChange = {
+                                tamanoFuente = it
+                                PreferenciasBiblia.guardarTamanoFuente(
+                                    this@MainActivity, it
+                                )
+                            },
+                            onFuenteChange = {
+                                fuenteId = it
+                                PreferenciasBiblia.guardarFuente(this@MainActivity, it)
+                            }
+                        )
                     }
                 }
             }
