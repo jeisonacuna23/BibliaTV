@@ -18,6 +18,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.FormatAlignCenter
+import androidx.compose.material.icons.filled.FontDownload
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -59,6 +64,10 @@ private data class FuenteImagen(
     val familia: FontFamily,
     val recurso: Int
 )
+
+private enum class HerramientaImagen {
+    Fondo, Texto, Alinear, Fuente, Efectos
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -105,6 +114,7 @@ fun PantallaCrearImagen(
     var sombraActiva by remember { mutableStateOf(true) }
     var contornoActivo by remember { mutableStateOf(false) }
     var grosorContorno by remember { mutableFloatStateOf(1.5f) }
+    var herramientaAbierta by remember { mutableStateOf<HerramientaImagen?>(null) }
     var guardando by remember { mutableStateOf(false) }
     var mensaje by remember { mutableStateOf("") }
 
@@ -118,7 +128,7 @@ fun PantallaCrearImagen(
     }
 
     Scaffold(
-        containerColor = Color(0xFFF5F6F8),
+        containerColor = Color(0xFFF3F4F6),
         topBar = {
             TopAppBar(
                 title = {
@@ -141,428 +151,462 @@ fun PantallaCrearImagen(
             )
         }
     ) { padding ->
-        BoxWithConstraints(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .padding(horizontal = 10.dp, vertical = 7.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            val alturaVista = (maxHeight * 0.29f).coerceIn(145.dp, 205.dp)
-
-            Column(
+            BoxWithConstraints(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
-                verticalArrangement = Arrangement.spacedBy(5.dp)
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-
-                // Campos de edición
-                if (editable) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlinedTextField(
-                            value = textoActual,
-                            onValueChange = { textoActual = it },
-                            modifier = Modifier.weight(2.2f),
-                            label = { Text("Versículo", fontSize = 12.sp) },
-                            minLines = 2,
-                            maxLines = 3,
-                            textStyle = MaterialTheme.typography.bodySmall,
-                            shape = RoundedCornerShape(10.dp)
-                        )
-
-                        OutlinedTextField(
-                            value = referenciaActual,
-                            onValueChange = { referenciaActual = it },
-                            modifier = Modifier.weight(1f),
-                            label = { Text("Referencia", fontSize = 12.sp) },
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.bodySmall,
-                            shape = RoundedCornerShape(10.dp)
-                        )
-                    }
-                }
-
-                // Vista previa
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        "VISTA PREVIA",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF68717D),
-                        letterSpacing = 1.sp
-                    )
-                    Text(
-                        "3:4 · PNG",
-                        fontSize = 10.sp,
-                        color = Color(0xFF68717D)
-                    )
-                }
+                val anchoLienzo = minOf(
+                    maxWidth - 8.dp,
+                    maxHeight * 0.75f
+                )
 
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(alturaVista),
+                        .width(anchoLienzo)
+                        .aspectRatio(3f / 4f)
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(fondo.color)
+                        .padding(horizontal = 18.dp, vertical = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .aspectRatio(3f / 4f)
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(fondo.color)
-                            .padding(horizontal = 13.dp, vertical = 12.dp),
-                        contentAlignment = Alignment.Center
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = when (alineacion) {
+                            TextAlign.Start -> Alignment.Start
+                            TextAlign.End -> Alignment.End
+                            else -> Alignment.CenterHorizontally
+                        },
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = when (alineacion) {
-                                TextAlign.Start -> Alignment.Start
-                                TextAlign.End -> Alignment.End
-                                else -> Alignment.CenterHorizontally
-                            },
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            val estiloTexto = TextStyle(
-                                fontFamily = fuente.familia,
-                                fontSize = tamanoTexto.sp,
-                                lineHeight = (tamanoTexto * 1.43f).sp,
-                                fontWeight = FontWeight.Normal,
-                                textAlign = alineacion,
+                        val estiloTexto = TextStyle(
+                            fontFamily = fuente.familia,
+                            fontSize = tamanoTexto.sp,
+                            lineHeight = (tamanoTexto * 1.43f).sp,
+                            fontWeight = FontWeight.Normal,
+                            textAlign = alineacion,
+                            shadow = if (sombraActiva) {
+                                Shadow(
+                                    color = Color.Black.copy(alpha = 0.35f),
+                                    offset = Offset(1.5f, 2.5f),
+                                    blurRadius = 4f
+                                )
+                            } else null
+                        )
+
+                        Box {
+                            if (contornoActivo) {
+                                listOf(
+                                    -1 to -1, 0 to -1, 1 to -1,
+                                    -1 to 0, 1 to 0,
+                                    -1 to 1, 0 to 1, 1 to 1
+                                ).forEach { (dx, dy) ->
+                                    Text(
+                                        text = textoActual,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .offset(
+                                                x = (dx * grosorContorno).dp,
+                                                y = (dy * grosorContorno).dp
+                                            ),
+                                        style = estiloTexto.copy(
+                                            color = colorContorno,
+                                            shadow = null
+                                        )
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = textoActual,
+                                modifier = Modifier.fillMaxWidth(),
+                                color = colorTexto,
+                                style = estiloTexto
+                            )
+                        }
+
+                        Text(
+                            text = referenciaActual,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 9.dp),
+                            color = colorTexto,
+                            fontFamily = fuente.familia,
+                            fontSize = (tamanoTexto * 0.72f).sp,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = alineacion,
+                            style = TextStyle(
                                 shadow = if (sombraActiva) {
                                     Shadow(
-                                        color = Color.Black.copy(alpha = 0.35f),
-                                        offset = Offset(1.5f, 2.5f),
-                                        blurRadius = 4f
+                                        Color.Black.copy(alpha = 0.25f),
+                                        Offset(1f, 1.5f),
+                                        3f
                                     )
                                 } else null
                             )
+                        )
 
-                              Box {
-                                  if (contornoActivo) {
-                                      listOf(
-                                          -1 to -1, 0 to -1, 1 to -1,
-                                          -1 to 0, 1 to 0,
-                                          -1 to 1, 0 to 1, 1 to 1
-                                      ).forEach { (dx, dy) ->
-                                          Text(
-                                              text = textoActual,
-                                              modifier = Modifier
-                                                  .fillMaxWidth()
-                                                  .offset(x = (dx * grosorContorno).dp, y = (dy * grosorContorno).dp),
-                                              style = estiloTexto.copy(
-                                                  color = colorContorno,
-                                                  shadow = null
-                                              )
-                                          )
-                                      }
-                                  }
+                        Text(
+                            text = "REINA-VALERA 1960",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            color = colorTexto.copy(alpha = 0.72f),
+                            fontFamily = fuente.familia,
+                            fontSize = 8.sp,
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 1.sp,
+                            textAlign = alineacion
+                        )
+                    }
+                }
+            }
 
-                                  Text(
-                                      text = textoActual,
-                                      modifier = Modifier.fillMaxWidth(),
-                                      color = colorTexto,
-                                      style = estiloTexto
-                                  )
-                              }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                val herramientas = listOf(
+                    Triple(HerramientaImagen.Fondo, "Fondo", Icons.Filled.Palette),
+                    Triple(HerramientaImagen.Texto, "Texto", Icons.Filled.TextFields),
+                    Triple(HerramientaImagen.Alinear, "Alinear", Icons.Filled.FormatAlignCenter),
+                    Triple(HerramientaImagen.Fuente, "Fuente", Icons.Filled.FontDownload),
+                    Triple(HerramientaImagen.Efectos, "Efectos", Icons.Filled.Tune)
+                )
 
-                            Text(
-                                text = referenciaActual,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 9.dp),
-                                color = colorTexto,
-                                fontFamily = fuente.familia,
-                                fontSize = (tamanoTexto * 0.72f).sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = alineacion,
-                                style = TextStyle(
-                                    shadow = if (sombraActiva) {
-                                        Shadow(
-                                            Color.Black.copy(alpha = 0.25f),
-                                            Offset(1f, 1.5f),
-                                            3f
-                                        )
-                                    } else null
-                                )
+                herramientas.forEach { (tipo, nombre, icono) ->
+                    FilterChip(
+                        selected = herramientaAbierta == tipo,
+                        onClick = {
+                            herramientaAbierta =
+                                if (herramientaAbierta == tipo) null else tipo
+                        },
+                        label = {
+                            Text(nombre, fontSize = 9.sp, maxLines = 1)
+                        },
+                        leadingIcon = {
+                            Icon(
+                                icono,
+                                contentDescription = null,
+                                modifier = Modifier.size(15.dp)
                             )
-
-                            Text(
-                                text = "REINA-VALERA 1960",
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 4.dp),
-                                color = colorTexto.copy(alpha = 0.72f),
-                                fontFamily = fuente.familia,
-                                fontSize = 8.sp,
-                                fontWeight = FontWeight.Medium,
-                                letterSpacing = 1.sp,
-                                textAlign = alineacion
-                            )
-                        }
-                    }
-                }
-
-                // Fondos
-                FilaEtiqueta("FONDO")
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    fondos.forEachIndexed { index, opcion ->
-                        FilterChip(
-                            selected = fondoElegido == index,
-                            onClick = {
-                                fondoElegido = index
-                                colorTextoManual = null
-                            },
-                            label = {
-                                Text(opcion.nombre, fontSize = 10.sp)
-                            },
-                            modifier = Modifier.weight(1f),
-                            leadingIcon = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(10.dp)
-                                        .clip(RoundedCornerShape(50))
-                                        .background(opcion.color)
-                                )
-                            }
-                        )
-                    }
-                }
-
-                // Tipografía
-                FilaEtiqueta("TIPOGRAFÍA")
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    fuentes.forEachIndexed { index, opcion ->
-                        FilterChip(
-                            selected = fuenteElegida == index,
-                            onClick = { fuenteElegida = index },
-                            label = {
-                                Text(opcion.nombre, fontSize = 10.sp)
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-
-                // Tamaño de letra
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Tamaño",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.width(57.dp)
-                    )
-                    Slider(
-                        value = tamanoTexto,
-                        onValueChange = { tamanoTexto = it },
-                        valueRange = 14f..34f,
-                        steps = 19,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        "${tamanoTexto.toInt()}",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(28.dp),
-                        textAlign = TextAlign.End
-                    )
-                }
-
-                // Alineación
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Text(
-                        "Alinear",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.width(57.dp)
-                    )
-
-                    listOf(
-                        "Izquierda" to TextAlign.Start,
-                        "Centro" to TextAlign.Center,
-                        "Derecha" to TextAlign.End
-                    ).forEach { (nombre, valor) ->
-                        FilterChip(
-                            selected = alineacion == valor,
-                            onClick = { alineacion = valor },
-                            label = { Text(nombre, fontSize = 10.sp) }
-                        )
-                    }
-                }
-
-                // Efectos
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    Text(
-                        "Efectos",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    FilterChip(
-                        selected = sombraActiva,
-                        onClick = { sombraActiva = !sombraActiva },
-                        label = { Text("Sombra", fontSize = 10.sp) }
-                    )
-                    FilterChip(
-                        selected = contornoActivo,
-                        onClick = { contornoActivo = !contornoActivo },
-                        label = { Text("Contorno", fontSize = 10.sp) }
-                    )
-                    if (contornoActivo) {
-                        Text(
-                            "${grosorContorno.toInt()}",
-                            fontSize = 10.sp
-                        )
-                        Slider(
-                            value = grosorContorno,
-                            onValueChange = { grosorContorno = it },
-                            valueRange = 1f..4f,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-
-                // Color de letra
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Text(
-                        "Letra",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    FilterChip(
-                        selected = colorTextoManual == null,
-                        onClick = { colorTextoManual = null },
-                        label = { Text("Auto", fontSize = 10.sp) }
-                    )
-                    coloresTexto.forEach { (nombre, color) ->
-                        FilterChip(
-                            selected = colorTextoManual == color,
-                            onClick = { colorTextoManual = color },
-                            label = { Text(nombre, fontSize = 10.sp) },
-                            leadingIcon = {
-                                Box(
-                                    modifier = Modifier
-                                        .size(9.dp)
-                                        .clip(RoundedCornerShape(50))
-                                        .background(color)
-                                )
-                            }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.weight(1f, fill = false))
-
-                // Guardar imagen
-                Button(
-                    onClick = {
-                        scope.launch {
-                            guardando = true
-                            mensaje = ""
-
-                            val resultado = withContext(Dispatchers.IO) {
-                                guardarImagenBiblica(
-                                    context = context,
-                                    texto = textoActual,
-                                    referencia = referenciaActual,
-                                    colorFondo = fondo.color,
-                                    colorTexto = colorTexto,
-                                    fuenteId = fuente.recurso,
-                                    tamanoTextoSp = tamanoTexto,
-                                    alineacion = alineacion,
-                                    sombraActiva = sombraActiva,
-                                    contornoActivo = contornoActivo,
-                                    grosorContorno = grosorContorno
-                                )
-                            }
-
-                            guardando = false
-                            mensaje = if (resultado != null) {
-                                "Imagen guardada en Imágenes/BibliaTV."
-                            } else {
-                                "No se pudo guardar la imagen. Inténtalo de nuevo."
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(43.dp),
-                    enabled = !guardando && textoActual.isNotBlank(),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    if (guardando) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(17.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                        Text(
-                            "Guardando...",
-                            modifier = Modifier.padding(start = 8.dp)
-                        )
-                    } else {
-                        Icon(
-                            Icons.Default.Check,
-                            contentDescription = null
-                        )
-                        Text(
-                            "Guardar imagen",
-                            modifier = Modifier.padding(start = 7.dp)
-                        )
-                    }
-                }
-
-                if (mensaje.isNotEmpty()) {
-                    Text(
-                        text = mensaje,
-                        fontSize = 10.sp,
-                        color = if (mensaje.startsWith("Imagen")) {
-                            Color(0xFF287A45)
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        }
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(10.dp)
                     )
                 }
             }
+
+            if (herramientaAbierta != null) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White,
+                    tonalElevation = 1.dp
+                ) {
+                    Column(
+                        modifier = Modifier.padding(
+                            horizontal = 9.dp,
+                            vertical = 7.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        when (herramientaAbierta) {
+                            HerramientaImagen.Fondo -> {
+                                Text(
+                                    "Seleccionar fondo",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    fondos.forEachIndexed { index, opcion ->
+                                        FilterChip(
+                                            selected = fondoElegido == index,
+                                            onClick = {
+                                                fondoElegido = index
+                                                colorTextoManual = null
+                                            },
+                                            label = {
+                                                Text(
+                                                    opcion.nombre,
+                                                    fontSize = 8.sp,
+                                                    maxLines = 1
+                                                )
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                            }
+
+                            HerramientaImagen.Texto -> {
+                                Text(
+                                    "Texto y color",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                if (editable) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        OutlinedTextField(
+                                            value = textoActual,
+                                            onValueChange = { textoActual = it },
+                                            modifier = Modifier.weight(2f),
+                                            label = { Text("Versículo", fontSize = 10.sp) },
+                                            minLines = 1,
+                                            maxLines = 2,
+                                            textStyle = MaterialTheme.typography.bodySmall,
+                                            shape = RoundedCornerShape(9.dp)
+                                        )
+                                        OutlinedTextField(
+                                            value = referenciaActual,
+                                            onValueChange = { referenciaActual = it },
+                                            modifier = Modifier.weight(1f),
+                                            label = { Text("Referencia", fontSize = 10.sp) },
+                                            singleLine = true,
+                                            textStyle = MaterialTheme.typography.bodySmall,
+                                            shape = RoundedCornerShape(9.dp)
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Tamaño", fontSize = 10.sp)
+                                    Slider(
+                                        value = tamanoTexto,
+                                        onValueChange = { tamanoTexto = it },
+                                        valueRange = 14f..34f,
+                                        steps = 19,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(32.dp)
+                                    )
+                                    Text(
+                                        tamanoTexto.toInt().toString(),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                ) {
+                                    FilterChip(
+                                        selected = colorTextoManual == null,
+                                        onClick = { colorTextoManual = null },
+                                        label = { Text("Auto", fontSize = 9.sp) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    coloresTexto.forEach { (nombre, color) ->
+                                        FilterChip(
+                                            selected = colorTextoManual == color,
+                                            onClick = { colorTextoManual = color },
+                                            label = {
+                                                Text(nombre, fontSize = 9.sp)
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                            }
+
+                            HerramientaImagen.Alinear -> {
+                                Text(
+                                    "Alineación del texto",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    listOf(
+                                        "Izquierda" to TextAlign.Start,
+                                        "Centro" to TextAlign.Center,
+                                        "Derecha" to TextAlign.End
+                                    ).forEach { (nombre, valor) ->
+                                        FilterChip(
+                                            selected = alineacion == valor,
+                                            onClick = { alineacion = valor },
+                                            label = {
+                                                Text(nombre, fontSize = 10.sp)
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                            }
+
+                            HerramientaImagen.Fuente -> {
+                                Text(
+                                    "Familia tipográfica",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    fuentes.forEachIndexed { index, opcion ->
+                                        FilterChip(
+                                            selected = fuenteElegida == index,
+                                            onClick = { fuenteElegida = index },
+                                            label = {
+                                                Text(
+                                                    opcion.nombre,
+                                                    fontSize = 9.sp,
+                                                    maxLines = 1
+                                                )
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                    }
+                                }
+                            }
+
+                            HerramientaImagen.Efectos -> {
+                                Text(
+                                    "Efectos visuales",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    FilterChip(
+                                        selected = sombraActiva,
+                                        onClick = { sombraActiva = !sombraActiva },
+                                        label = { Text("Sombra", fontSize = 10.sp) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    FilterChip(
+                                        selected = contornoActivo,
+                                        onClick = { contornoActivo = !contornoActivo },
+                                        label = { Text("Contorno", fontSize = 10.sp) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+
+                                if (contornoActivo) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text("Grosor", fontSize = 10.sp)
+                                        Slider(
+                                            value = grosorContorno,
+                                            onValueChange = { grosorContorno = it },
+                                            valueRange = 1f..4f,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .height(30.dp)
+                                        )
+                                        Text(
+                                            grosorContorno.toInt().toString(),
+                                            fontSize = 10.sp
+                                        )
+                                    }
+                                }
+                            }
+
+                            null -> Unit
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = {
+                    scope.launch {
+                        guardando = true
+                        mensaje = ""
+
+                        val resultado = withContext(Dispatchers.IO) {
+                            guardarImagenBiblica(
+                                context = context,
+                                texto = textoActual,
+                                referencia = referenciaActual,
+                                colorFondo = fondo.color,
+                                colorTexto = colorTexto,
+                                fuenteId = fuente.recurso,
+                                tamanoTextoSp = tamanoTexto,
+                                alineacion = alineacion,
+                                sombraActiva = sombraActiva,
+                                contornoActivo = contornoActivo,
+                                grosorContorno = grosorContorno
+                            )
+                        }
+
+                        guardando = false
+                        mensaje = if (resultado != null) {
+                            "Imagen guardada en Imágenes/BibliaTV."
+                        } else {
+                            "No se pudo guardar la imagen. Inténtalo de nuevo."
+                        }
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(45.dp),
+                enabled = !guardando && textoActual.isNotBlank(),
+                shape = RoundedCornerShape(11.dp)
+            ) {
+                if (guardando) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(17.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                    Text(
+                        "Guardando...",
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                } else {
+                    Icon(
+                        Icons.Default.Check,
+                        contentDescription = null
+                    )
+                    Text(
+                        "Guardar imagen",
+                        modifier = Modifier.padding(start = 7.dp)
+                    )
+                }
+            }
+
+            if (mensaje.isNotEmpty()) {
+                Text(
+                    text = mensaje,
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = 10.sp,
+                    color = if (mensaje.startsWith("Imagen")) {
+                        Color(0xFF287A45)
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    }
+                )
+            }
         }
     }
-}
-
-@Composable
-private fun FilaEtiqueta(texto: String) {
-    Text(
-        texto,
-        fontSize = 10.sp,
-        fontWeight = FontWeight.Bold,
-        color = Color(0xFF68717D),
-        letterSpacing = 0.8.sp
-    )
 }
 
 private fun guardarImagenBiblica(
