@@ -13,6 +13,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -99,6 +100,7 @@ fun PantallaCrearImagen(
 
     var elementoSeleccionado by remember { mutableStateOf("versiculo") }
     var tamanoLienzo by remember { mutableStateOf(IntSize.Zero) }
+    var elementoEnMovimiento by remember { mutableStateOf(false) }
 
 
     val fondos = listOf(
@@ -209,12 +211,24 @@ fun PantallaCrearImagen(
                         } else null
                     )
 
+                    Canvas(modifier = Modifier.matchParentSize()) {
+                        if (elementoEnMovimiento) {
+                            drawLine(
+                                color = Color(0xFF8B5CF6).copy(alpha = 0.85f),
+                                start = androidx.compose.ui.geometry.Offset(size.width / 2f, 0f),
+                                end = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height),
+                                strokeWidth = 1.5.dp.toPx()
+                            )
+                        }
+                    }
+
                     ElementoImagenMovible(
                         posicion = posicionVersiculo,
                         tamanoLienzo = tamanoLienzo,
                         seleccionado = elementoSeleccionado == "versiculo",
                         alSeleccionar = { elementoSeleccionado = "versiculo" },
-                        alMover = { posicionVersiculo = it }
+                        alMover = { posicionVersiculo = it },
+                        alArrastrar = { elementoEnMovimiento = it }
                     ) {
                         Box {
                             if (contornoActivo) {
@@ -253,7 +267,8 @@ fun PantallaCrearImagen(
                         tamanoLienzo = tamanoLienzo,
                         seleccionado = elementoSeleccionado == "referencia",
                         alSeleccionar = { elementoSeleccionado = "referencia" },
-                        alMover = { posicionReferencia = it }
+                        alMover = { posicionReferencia = it },
+                        alArrastrar = { elementoEnMovimiento = it }
                     ) {
                         Text(
                             text = referenciaActual,
@@ -280,7 +295,8 @@ fun PantallaCrearImagen(
                         tamanoLienzo = tamanoLienzo,
                         seleccionado = elementoSeleccionado == "version",
                         alSeleccionar = { elementoSeleccionado = "version" },
-                        alMover = { posicionVersion = it }
+                        alMover = { posicionVersion = it },
+                        alArrastrar = { elementoEnMovimiento = it }
                     ) {
                         Text(
                             text = versionActual,
@@ -483,12 +499,66 @@ fun PantallaCrearImagen(
                                         FilterChip(
                                             selected = alineacion == valor,
                                             onClick = { alineacion = valor },
-                                            label = {
-                                                Text(nombre, fontSize = 10.sp)
-                                            },
+                                            label = { Text(nombre, fontSize = 10.sp) },
                                             modifier = Modifier.weight(1f)
                                         )
                                     }
+                                }
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Text(
+                                    "Centrar elementos horizontalmente",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    FilterChip(
+                                        selected = posicionVersiculo.x == 0.5f,
+                                        onClick = {
+                                            posicionVersiculo = posicionVersiculo.copy(x = 0.5f)
+                                        },
+                                        label = { Text("Versículo", fontSize = 9.sp) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    FilterChip(
+                                        selected = posicionReferencia.x == 0.5f,
+                                        onClick = {
+                                            posicionReferencia = posicionReferencia.copy(x = 0.5f)
+                                        },
+                                        label = { Text("Referencia", fontSize = 9.sp) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    FilterChip(
+                                        selected = posicionVersion.x == 0.5f,
+                                        onClick = {
+                                            posicionVersion = posicionVersion.copy(x = 0.5f)
+                                        },
+                                        label = { Text("Versión", fontSize = 9.sp) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    FilterChip(
+                                        selected = posicionVersiculo.x == 0.5f &&
+                                            posicionReferencia.x == 0.5f &&
+                                            posicionVersion.x == 0.5f,
+                                        onClick = {
+                                            posicionVersiculo = posicionVersiculo.copy(x = 0.5f)
+                                            posicionReferencia = posicionReferencia.copy(x = 0.5f)
+                                            posicionVersion = posicionVersion.copy(x = 0.5f)
+                                        },
+                                        label = { Text("Los tres", fontSize = 9.sp) },
+                                        modifier = Modifier.weight(1f)
+                                    )
                                 }
                             }
 
@@ -657,12 +727,14 @@ private fun ElementoImagenMovible(
     seleccionado: Boolean,
     alSeleccionar: () -> Unit,
     alMover: (Offset) -> Unit,
+    alArrastrar: (Boolean) -> Unit,
     contenido: @Composable () -> Unit
 ) {
     var tamanoElemento by remember { mutableStateOf(IntSize.Zero) }
     val posicionActual by rememberUpdatedState(posicion)
     val moverActual by rememberUpdatedState(alMover)
     val seleccionarActual by rememberUpdatedState(alSeleccionar)
+    val arrastrarActual by rememberUpdatedState(alArrastrar)
 
     Box(
         modifier = Modifier
@@ -678,7 +750,9 @@ private fun ElementoImagenMovible(
             .clickable { seleccionarActual() }
             .pointerInput(tamanoLienzo, tamanoElemento) {
                 detectDragGestures(
-                    onDragStart = { seleccionarActual() },
+                    onDragStart = { seleccionarActual(); arrastrarActual(true) },
+                    onDragEnd = { arrastrarActual(false) },
+                    onDragCancel = { arrastrarActual(false) },
                     onDrag = { cambio, desplazamiento ->
                         cambio.consume()
 

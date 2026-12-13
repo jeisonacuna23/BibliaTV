@@ -47,6 +47,7 @@ fun PantallaLibros(
     onLibroClick: (Libro) -> Unit,
     onSearchClick: () -> Unit,
     onProverbioClick: () -> Unit,
+    onSalmosClick: () -> Unit,
     onBack: (() -> Unit)? = null
 ) {
     var testamentoSeleccionado by remember { mutableStateOf(0) }
@@ -102,6 +103,14 @@ fun PantallaLibros(
                                 onClick = {
                                     menuAbierto = false
                                     onProverbioClick()
+                                }
+                            )
+
+                            DropdownMenuItem(
+                                text = { Text("Salmos diarios") },
+                                onClick = {
+                                    menuAbierto = false
+                                    onSalmosClick()
                                 }
                             )
                         }

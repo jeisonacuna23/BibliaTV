@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -38,6 +39,7 @@ object Rutas {
     const val CAPITULOS = "capitulos/{usfmLibro}"
     const val BUSQUEDA = "busqueda"
     const val PROVERBIOS = "proverbios"
+    const val SALMOS_DIARIOS = "salmos-diarios"
     const val INFORMACION = "informacion"
     const val CONFIGURACION = "configuracion"
     const val CREAR_IMAGEN = "crear-imagen"
@@ -149,6 +151,9 @@ fun AppBiblia(
                         onProverbioClick = {
                             navController.navigate(Rutas.PROVERBIOS)
                         },
+                        onSalmosClick = {
+                            navController.navigate(Rutas.SALMOS_DIARIOS)
+                        },
                         onBack = {
                             navController.popBackStack()
                         }
@@ -173,13 +178,47 @@ fun AppBiblia(
                     )
                 }
 
-                composable(Rutas.CREAR_IMAGEN) {
+                composable(Rutas.CREAR_IMAGEN) { backStackEntry ->
+                    val datosImagen = remember(backStackEntry) {
+                        val anterior = navController.previousBackStackEntry?.savedStateHandle
+                        val texto = anterior?.remove<String>("salmos_texto").orEmpty()
+                        val referencia = anterior?.remove<String>("salmos_referencia").orEmpty()
+                        texto to referencia
+                    }
+
                     PantallaCrearImagen(
-                        texto = "",
-                        referencia = "",
+                        texto = datosImagen.first,
+                        referencia = datosImagen.second,
                         onBack = { navController.popBackStack() },
                         editable = true
                     )
+                }
+
+                composable(Rutas.SALMOS_DIARIOS) {
+                    val libroSalmos = libros.firstOrNull { it.usfm == "PSA" }
+
+                    if (libroSalmos != null) {
+                        PantallaSalmosDiarios(
+                            libro = libroSalmos,
+                            onBack = { navController.popBackStack() },
+                            onCrearImagen = { texto, referencia ->
+                                navController.currentBackStackEntry?.savedStateHandle?.set(
+                                    "salmos_texto", texto
+                                )
+                                navController.currentBackStackEntry?.savedStateHandle?.set(
+                                    "salmos_referencia", referencia
+                                )
+                                navController.navigate(Rutas.CREAR_IMAGEN)
+                            }
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("No se encontró el libro de Salmos.")
+                        }
+                    }
                 }
 
                 composable(Rutas.PROVERBIOS) {
