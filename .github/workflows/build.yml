@@ -24,8 +24,10 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Configurar Gradle
+      - name: Configurar Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Preparar llave de firma
         env:
@@ -39,9 +41,6 @@ jobs:
           test -s app/muro-key.jks
           chmod 600 app/muro-key.jks
 
-      - name: Generar Gradle Wrapper
-        run: gradle wrapper --gradle-version 8.7
-
       - name: Compilar APK Release firmado
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -52,7 +51,7 @@ jobs:
             echo "ERROR: Faltan secretos de firma"
             exit 1
           fi
-          ./gradlew assembleRelease
+          gradle assembleRelease
 
       - name: Eliminar llave temporal
         if: always()
