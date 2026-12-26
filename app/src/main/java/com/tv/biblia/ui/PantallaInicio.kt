@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
@@ -46,12 +47,14 @@ fun PantallaInicio(
     onVersiculo: () -> Unit,
     onInformacion: () -> Unit,
     onCrearImagen: () -> Unit,
-    onConfiguracion: () -> Unit
+    onConfiguracion: () -> Unit,
+    onResaltados: () -> Unit
 ) {
     val opciones = listOf(
         OpcionInicio("Biblia", Icons.Default.MenuBook, onBiblia),
         OpcionInicio("Buscar", Icons.Default.Search, onBuscar),
         OpcionInicio("Versículo del día", Icons.Default.Event, onVersiculo),
+        OpcionInicio("Mis versículos resaltados", Icons.Default.Bookmark, onResaltados),
         OpcionInicio("Información", Icons.Default.Info, onInformacion),
         OpcionInicio("Crear imagen", Icons.Default.Image, onCrearImagen),
         OpcionInicio("Configuración", Icons.Default.Settings, onConfiguracion)

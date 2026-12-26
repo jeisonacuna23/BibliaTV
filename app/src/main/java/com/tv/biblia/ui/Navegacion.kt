@@ -40,6 +40,7 @@ object Rutas {
     const val BUSQUEDA = "busqueda"
     const val PROVERBIOS = "proverbios"
     const val SALMOS_DIARIOS = "salmos-diarios"
+    const val MIS_RESALTADOS = "mis-resaltados"
     const val INFORMACION = "informacion"
     const val CONFIGURACION = "configuracion"
     const val CREAR_IMAGEN = "crear-imagen"
@@ -135,6 +136,21 @@ fun AppBiblia(
                         },
                         onConfiguracion = {
                             navController.navigate(Rutas.CONFIGURACION)
+                        },
+                        onResaltados = {
+                            navController.navigate(Rutas.MIS_RESALTADOS)
+                        }
+                    )
+                }
+
+                composable(Rutas.MIS_RESALTADOS) {
+                    PantallaMisResaltados(
+                        libros = libros,
+                        onBack = { navController.popBackStack() },
+                        onAbrir = { usfm, capitulo, verso ->
+                            navController.navigate(
+                                Rutas.versiculos(usfm, capitulo, verso)
+                            )
                         }
                     )
                 }
@@ -310,11 +326,15 @@ fun AppBiblia(
                             libros = libros,
                             numeroVersiculoInicial = verso,
                             onBack = {
-                                navController.navigate(Rutas.capitulos(usfm)) {
-                                    popUpTo(Rutas.LIBROS) {
-                                        inclusive = false
+                                if (navController.previousBackStackEntry?.destination?.route == Rutas.MIS_RESALTADOS) {
+                                    navController.popBackStack()
+                                } else {
+                                    navController.navigate(Rutas.capitulos(usfm)) {
+                                        popUpTo(Rutas.LIBROS) {
+                                            inclusive = false
+                                        }
+                                        launchSingleTop = true
                                     }
-                                    launchSingleTop = true
                                 }
                             },
                             onNavigateChapter = { nuevoUsfm, nuevoNumero ->
