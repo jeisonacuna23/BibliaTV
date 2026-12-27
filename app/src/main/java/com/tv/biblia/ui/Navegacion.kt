@@ -38,6 +38,7 @@ object Rutas {
     const val LIBROS = "libros"
     const val CAPITULOS = "capitulos/{usfmLibro}"
     const val BUSQUEDA = "busqueda"
+    const val RESULTADOS_BUSQUEDA = "resultados-busqueda"
     const val PROVERBIOS = "proverbios"
     const val SALMOS_DIARIOS = "salmos-diarios"
     const val MIS_RESALTADOS = "mis-resaltados"
@@ -258,7 +259,22 @@ fun AppBiblia(
 
                 composable(Rutas.BUSQUEDA) {
                     PantallaBusqueda(
-                        libros = libros,
+                        onBack = { navController.popBackStack() },
+                        onBuscar = { consulta ->
+                            navController.currentBackStackEntry?.savedStateHandle?.set(
+                                "consulta_busqueda", consulta
+                            )
+                            navController.navigate(Rutas.RESULTADOS_BUSQUEDA)
+                        }
+                    )
+                }
+
+                composable(Rutas.RESULTADOS_BUSQUEDA) {
+                    val consulta = navController.previousBackStackEntry
+                        ?.savedStateHandle?.get<String>("consulta_busqueda").orEmpty()
+                    PantallaResultadosBusqueda(
+                        consulta = consulta,
+                        viewModel = viewModel,
                         onBack = { navController.popBackStack() },
                         onResultadoClick = { usfm, capitulo, verso ->
                             navController.navigate(
@@ -326,7 +342,7 @@ fun AppBiblia(
                             libros = libros,
                             numeroVersiculoInicial = verso,
                             onBack = {
-                                if (navController.previousBackStackEntry?.destination?.route == Rutas.MIS_RESALTADOS) {
+                                if (navController.previousBackStackEntry?.destination?.route == Rutas.MIS_RESALTADOS || navController.previousBackStackEntry?.destination?.route == Rutas.RESULTADOS_BUSQUEDA) {
                                     navController.popBackStack()
                                 } else {
                                     navController.navigate(Rutas.capitulos(usfm)) {

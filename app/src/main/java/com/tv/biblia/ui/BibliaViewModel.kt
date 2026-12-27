@@ -27,8 +27,17 @@ class BibliaViewModel(app: Application) : AndroidViewModel(app) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    @Volatile
+    private var indiceBusqueda: IndiceBusquedaBiblia? = null
+
     init {
         cargarBiblia()
+    }
+
+    suspend fun buscar(consulta: String): List<ResultadoBusqueda> {
+        return withContext(Dispatchers.Default) {
+            indiceBusqueda?.buscar(consulta).orEmpty()
+        }
     }
 
     private fun cargarBiblia() {
@@ -45,21 +54,30 @@ class BibliaViewModel(app: Application) : AndroidViewModel(app) {
                         .use { it.readText() }
                 }
 
-                val tiempoLectura = SystemClock.elapsedRealtime() - inicioLectura
+                val tiempoLectura =
+                    SystemClock.elapsedRealtime() - inicioLectura
 
                 val inicioConversion = SystemClock.elapsedRealtime()
 
-                val libros = withContext(Dispatchers.Default) {
-                    json.decodeFromString<List<Libro>>(texto)
+                val datos = withContext(Dispatchers.Default) {
+                    val libros = json.decodeFromString<List<Libro>>(texto)
+                    val indice = IndiceBusquedaBiblia.crear(libros)
+                    libros to indice
                 }
 
-                val tiempoConversion = SystemClock.elapsedRealtime() - inicioConversion
-                val tiempoTotal = SystemClock.elapsedRealtime() - inicioTotal
+                val tiempoConversion =
+                    SystemClock.elapsedRealtime() - inicioConversion
+
+                val libros = datos.first
+                indiceBusqueda = datos.second
+
+                val tiempoTotal =
+                    SystemClock.elapsedRealtime() - inicioTotal
 
                 Log.i(
                     "BibliaTV_Load",
                     "JSON leído: ${tiempoLectura} ms | " +
-                        "Conversión: ${tiempoConversion} ms | " +
+                        "Conversión e índice: ${tiempoConversion} ms | " +
                         "Total: ${tiempoTotal} ms | " +
                         "Libros: ${libros.size} | " +
                         "Tamaño: ${texto.length} caracteres"
