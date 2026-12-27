@@ -1,5 +1,6 @@
 package com.tv.biblia.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.tv.biblia.data.Libro
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.text.Normalizer
@@ -131,7 +134,12 @@ private fun textoConColor(
 
             append(texto.substring(cursor, inicio))
 
-            pushStyle(SpanStyle(color = color))
+            pushStyle(
+                SpanStyle(
+                    color = color,
+                    fontWeight = FontWeight.Bold
+                )
+            )
             append(texto.substring(inicio, final))
             pop()
 
@@ -158,6 +166,10 @@ fun PantallaResultadosBusqueda(
         mutableStateOf(true)
     }
 
+    var libroSeleccionado by remember(consulta) {
+        mutableStateOf<Libro?>(null)
+    }
+
     LaunchedEffect(consulta, viewModel) {
         buscando = true
 
@@ -168,8 +180,22 @@ fun PantallaResultadosBusqueda(
         buscando = false
     }
 
+    BackHandler(enabled = libroSeleccionado != null) {
+        libroSeleccionado = null
+    }
+
     val grupos = remember(resultados) {
-        resultados.groupBy { it.libro.usfm }
+        resultados.groupBy { it.libro.usfm }.values.toList()
+    }
+
+    val resultadosLibro = remember(resultados, libroSeleccionado) {
+        if (libroSeleccionado == null) {
+            emptyList()
+        } else {
+            resultados.filter {
+                it.libro.usfm == libroSeleccionado?.usfm
+            }
+        }
     }
 
     val colorTema = MaterialTheme.colorScheme.primary
@@ -178,9 +204,22 @@ fun PantallaResultadosBusqueda(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Resultados de búsqueda") },
+                title = {
+                    Text(
+                        text = libroSeleccionado?.human
+                            ?: "Resultados de búsqueda"
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = {
+                            if (libroSeleccionado != null) {
+                                libroSeleccionado = null
+                            } else {
+                                onBack()
+                            }
+                        }
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Atrás"
@@ -202,7 +241,11 @@ fun PantallaResultadosBusqueda(
                 .padding(horizontal = 14.dp, vertical = 10.dp)
         ) {
             Text(
-                text = "Búsqueda: $consulta",
+                text = if (libroSeleccionado == null) {
+                    "Búsqueda: $consulta"
+                } else {
+                    "${resultadosLibro.size} coincidencias en ${libroSeleccionado?.human}"
+                },
                 color = colorTema,
                 modifier = Modifier.padding(bottom = 10.dp)
             )
@@ -222,64 +265,92 @@ fun PantallaResultadosBusqueda(
                     )
                 }
 
-                else -> {
+                libroSeleccionado == null -> {
                     Text(
-                        text = "${resultados.size} coincidencias en ${grupos.size} libros.",
+                        text = "${grupos.size} libros encontrados.",
                         color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(bottom = 8.dp)
+                        modifier = Modifier.padding(bottom = 6.dp)
                     )
 
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         contentPadding = PaddingValues(bottom = 18.dp)
                     ) {
-                        grupos.forEach { (_, lista) ->
-                            val libro = lista.first().libro
+                        items(
+                            items = grupos,
+                            key = { it.first().libro.usfm }
+                        ) { grupo ->
+                            val libro = grupo.first().libro
 
-                            item(key = "libro_${libro.usfm}") {
-                                Text(
-                                    text = "${libro.human} · ${lista.size} coincidencias",
-                                    color = colorTema,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 12.dp, bottom = 4.dp)
-                                )
-                            }
+                            ListItem(
+                                headlineContent = {
+                                    Text(
+                                        text = libro.human,
+                                        color = colorTema,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                },
+                                supportingContent = {
+                                    Text(
+                                        text = "${grupo.size} coincidencias",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                trailingContent = {
+                                    Text(
+                                        text = "›",
+                                        color = colorTema,
+                                        style = MaterialTheme.typography.headlineMedium
+                                    )
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        libroSeleccionado = libro
+                                    }
+                            )
+                        }
+                    }
+                }
 
-                            items(
-                                items = lista,
-                                key = {
-                                    "${it.libro.usfm}_${it.capitulo}_${it.versiculo}"
-                                }
-                            ) { resultado ->
-                                ListItem(
-                                    headlineContent = {
-                                        Text(
-                                            "${resultado.libro.human} ${resultado.capitulo}:${resultado.versiculo}",
-                                            color = colorTema
-                                        )
-                                    },
-                                    supportingContent = {
-                                        Text(
-                                            textoConColor(
-                                                resultado.texto,
-                                                consulta,
-                                                colorTema
-                                            )
-                                        )
-                                    },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            onResultadoClick(
-                                                resultado.libro.usfm,
-                                                resultado.capitulo,
-                                                resultado.versiculo
-                                            )
-                                        }
-                                )
+                else -> {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        contentPadding = PaddingValues(bottom = 18.dp)
+                    ) {
+                        items(
+                            items = resultadosLibro,
+                            key = {
+                                "${it.libro.usfm}_${it.capitulo}_${it.versiculo}"
                             }
+                        ) { resultado ->
+                            ListItem(
+                                headlineContent = {
+                                    Text(
+                                        text = "${resultado.libro.human} ${resultado.capitulo}:${resultado.versiculo}",
+                                        color = colorTema,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                },
+                                supportingContent = {
+                                    Text(
+                                        textoConColor(
+                                            resultado.texto,
+                                            consulta,
+                                            colorTema
+                                        )
+                                    )
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onResultadoClick(
+                                            resultado.libro.usfm,
+                                            resultado.capitulo,
+                                            resultado.versiculo
+                                        )
+                                    }
+                            )
                         }
                     }
                 }
