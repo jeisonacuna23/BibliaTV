@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tv.biblia.data.Libro
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,8 +28,8 @@ class BibliaViewModel(app: Application) : AndroidViewModel(app) {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    @Volatile
-    private var indiceBusqueda: IndiceBusquedaBiblia? = null
+    private val indiceBusqueda =
+        CompletableDeferred<IndiceBusquedaBiblia>()
 
     init {
         cargarBiblia()
@@ -36,7 +37,7 @@ class BibliaViewModel(app: Application) : AndroidViewModel(app) {
 
     suspend fun buscar(consulta: String): List<ResultadoBusqueda> {
         return withContext(Dispatchers.Default) {
-            indiceBusqueda?.buscar(consulta).orEmpty()
+            indiceBusqueda.await().buscar(consulta)
         }
     }
 
@@ -59,31 +60,52 @@ class BibliaViewModel(app: Application) : AndroidViewModel(app) {
 
                 val inicioConversion = SystemClock.elapsedRealtime()
 
-                val datos = withContext(Dispatchers.Default) {
-                    val libros = json.decodeFromString<List<Libro>>(texto)
-                    val indice = IndiceBusquedaBiblia.crear(libros)
-                    libros to indice
+                val libros = withContext(Dispatchers.Default) {
+                    json.decodeFromString<List<Libro>>(texto)
                 }
 
                 val tiempoConversion =
                     SystemClock.elapsedRealtime() - inicioConversion
 
-                val libros = datos.first
-                indiceBusqueda = datos.second
-
-                val tiempoTotal =
+                val tiempoCarga =
                     SystemClock.elapsedRealtime() - inicioTotal
 
                 Log.i(
                     "BibliaTV_Load",
                     "JSON leído: ${tiempoLectura} ms | " +
-                        "Conversión e índice: ${tiempoConversion} ms | " +
-                        "Total: ${tiempoTotal} ms | " +
+                        "Conversión: ${tiempoConversion} ms | " +
+                        "Carga inicial: ${tiempoCarga} ms | " +
                         "Libros: ${libros.size} | " +
                         "Tamaño: ${texto.length} caracteres"
                 )
 
+                // La aplicación ya puede mostrar el menú.
                 _estado.value = BibliaUiState.Listo(libros)
+
+                // El índice se prepara en segundo plano.
+                viewModelScope.launch(Dispatchers.Default) {
+                    val inicioIndice = SystemClock.elapsedRealtime()
+
+                    try {
+                        val indice = IndiceBusquedaBiblia.crear(libros)
+                        indiceBusqueda.complete(indice)
+
+                        val tiempoIndice =
+                            SystemClock.elapsedRealtime() - inicioIndice
+
+                        Log.i(
+                            "BibliaTV_Load",
+                            "Índice de búsqueda preparado: ${tiempoIndice} ms"
+                        )
+                    } catch (e: Throwable) {
+                        indiceBusqueda.completeExceptionally(e)
+                        Log.e(
+                            "BibliaTV_Load",
+                            "Error preparando el índice",
+                            e
+                        )
+                    }
+                }
 
             } catch (e: Throwable) {
                 Log.e("BibliaTV_Load", "Error cargando la Biblia", e)

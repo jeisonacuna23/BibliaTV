@@ -85,6 +85,7 @@ fun PantallaInicio(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 10.dp)
                         .height(76.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

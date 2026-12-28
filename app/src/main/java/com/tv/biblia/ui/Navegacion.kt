@@ -303,11 +303,15 @@ fun AppBiblia(
                                 CoroutineScope(Dispatchers.IO).launch {
                                     LecturaStore.guardar(context, libro.usfm, num)
                                 }
+                            },
+                            onVersiculoClick = { capitulo, verso ->
                                 navController.navigate(
-                                    Rutas.versiculos(libro.usfm, num)
+                                    Rutas.versiculos(libro.usfm, capitulo, verso)
                                 )
                             },
-                            onBack = { navController.popBackStack() }
+                            onBack = {
+                                navController.popBackStack()
+                            }
                         )
                     }
                 }
@@ -342,7 +346,11 @@ fun AppBiblia(
                             libros = libros,
                             numeroVersiculoInicial = verso,
                             onBack = {
-                                if (navController.previousBackStackEntry?.destination?.route == Rutas.MIS_RESALTADOS || navController.previousBackStackEntry?.destination?.route == Rutas.RESULTADOS_BUSQUEDA) {
+                                if (
+                                    navController.previousBackStackEntry?.destination?.route == Rutas.MIS_RESALTADOS ||
+                                    navController.previousBackStackEntry?.destination?.route == Rutas.RESULTADOS_BUSQUEDA ||
+                                    navController.previousBackStackEntry?.destination?.route == Rutas.CAPITULOS
+                                ) {
                                     navController.popBackStack()
                                 } else {
                                     navController.navigate(Rutas.capitulos(usfm)) {

@@ -25,6 +25,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,15 +41,52 @@ import com.tv.biblia.data.Libro
 fun PantallaCapitulos(
     libro: Libro,
     onCapituloClick: (Int) -> Unit,
+    onVersiculoClick: (Int, Int) -> Unit,
     onBack: () -> Unit
 ) {
+    var capituloSeleccionado by remember(libro.usfm) {
+        mutableIntStateOf(0)
+    }
+
+    val totalVersiculos = if (capituloSeleccionado > 0) {
+        libro.chapters
+            .getOrNull(capituloSeleccionado - 1)
+            .orEmpty()
+            .flatMap { it.verse_numbers }
+            .maxOrNull() ?: 0
+    } else {
+        0
+    }
+
+    val numeros = if (capituloSeleccionado == 0) {
+        (1..libro.totalCapitulos).toList()
+    } else {
+        (1..totalVersiculos).toList()
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(libro.human) },
+                title = {
+                    Text(
+                        if (capituloSeleccionado == 0) {
+                            libro.human
+                        } else {
+                            "${libro.human} $capituloSeleccionado"
+                        }
+                    )
+                },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = {
+                            if (capituloSeleccionado > 0) {
+                                capituloSeleccionado = 0
+                            } else {
+                                onBack()
+                            }
+                        }
+                    ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Atrás"
@@ -62,18 +103,30 @@ fun PantallaCapitulos(
     ) { padding ->
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 58.dp),
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            items((1..libro.totalCapitulos).toList()) { num ->
+            items(numeros) { num ->
                 Card(
                     modifier = Modifier
                         .aspectRatio(1f)
-                        .clickable { onCapituloClick(num) },
+                        .clickable {
+                            if (capituloSeleccionado == 0) {
+                                onCapituloClick(num)
+                                capituloSeleccionado = num
+                            } else {
+                                onVersiculoClick(capituloSeleccionado, num)
+                            }
+                        },
                     shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.outline
+                    ),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.surface
                     ),
