@@ -44,6 +44,7 @@ object Rutas {
     const val MIS_RESALTADOS = "mis-resaltados"
     const val INFORMACION = "informacion"
     const val CONFIGURACION = "configuracion"
+    const val PROYECCION = "proyeccion"
     const val CREAR_IMAGEN = "crear-imagen"
     const val VERSICULOS =
         "versiculos/{usfmLibro}/{numeroCapitulo}?verso={verso}"
@@ -138,6 +139,9 @@ fun AppBiblia(
                         onConfiguracion = {
                             navController.navigate(Rutas.CONFIGURACION)
                         },
+                        onProyeccion = {
+                            navController.navigate(Rutas.PROYECCION)
+                        },
                         onResaltados = {
                             navController.navigate(Rutas.MIS_RESALTADOS)
                         }
@@ -174,6 +178,12 @@ fun AppBiblia(
                         onBack = {
                             navController.popBackStack()
                         }
+                    )
+                }
+
+                composable(Rutas.PROYECCION) {
+                    PantallaProyeccion(
+                        onBack = { navController.popBackStack() }
                     )
                 }
 

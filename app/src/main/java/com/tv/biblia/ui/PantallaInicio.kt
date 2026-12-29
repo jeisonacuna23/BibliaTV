@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
@@ -50,6 +51,7 @@ fun PantallaInicio(
     onInformacion: () -> Unit,
     onCrearImagen: () -> Unit,
     onConfiguracion: () -> Unit,
+    onProyeccion: () -> Unit,
     onResaltados: () -> Unit
 ) {
     val opciones = listOf(
@@ -59,7 +61,8 @@ fun PantallaInicio(
         OpcionInicio("Mis versículos resaltados", Icons.Default.Bookmark, onResaltados),
         OpcionInicio("Información", Icons.Default.Info, onInformacion),
         OpcionInicio("Crear imagen", Icons.Default.Image, onCrearImagen),
-        OpcionInicio("Configuración", Icons.Default.Settings, onConfiguracion)
+        OpcionInicio("Configuración", Icons.Default.Settings, onConfiguracion),
+        OpcionInicio("Proyección", Icons.Default.Cast, onProyeccion)
     )
 
     Scaffold(
