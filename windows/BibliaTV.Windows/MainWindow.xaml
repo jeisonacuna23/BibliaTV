@@ -219,14 +219,72 @@
 
                 <!-- PESTAÑA 4: ANDROID -->
                 <TabItem Header="Android (Puente)" FontWeight="Bold" FontSize="14">
-                    <Grid Margin="40">
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="Conexión con App Android BibliaTV" FontSize="24" FontWeight="Bold" Foreground="#1769D2" HorizontalAlignment="Center" Margin="0,0,0,20"/>
-                            <TextBlock Text="Esta sección está reservada para el futuro desarrollo." FontSize="16" Foreground="Gray" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,10"/>
-                            <TextBlock Text="Aquí podrás conectar tu teléfono a la PC mediante Wi-Fi o cable para enviar versículos a proyectar remotamente." FontSize="14" Foreground="Gray" HorizontalAlignment="Center" TextAlignment="Center" MaxWidth="500"/>
-                            <Button Content="Buscar Dispositivos (Próximamente)" Width="250" Height="40" Margin="0,30,0,0" Background="#E0E0E0" BorderThickness="0" IsEnabled="False"/>
-                        </StackPanel>
-                    </Grid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid Margin="24">
+                            <StackPanel MaxWidth="650" HorizontalAlignment="Center">
+                                <TextBlock Text="CONTROL REMOTO ANDROID"
+                                           FontSize="23" FontWeight="Bold"
+                                           Foreground="#1769D2"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,12,0,8"/>
+                                <TextBlock Text="Conecta el teléfono y esta computadora a la misma red Wi-Fi."
+                                           FontSize="14" Foreground="#52647A"
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           Margin="0,0,0,22"/>
+                                <Border Background="White" BorderBrush="#D7E6FA"
+                                        BorderThickness="1" CornerRadius="10"
+                                        Padding="20" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="DIRECCIÓN DE ESTA COMPUTADORA"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   Foreground="#1769D2"/>
+                                        <TextBlock x:Name="AndroidIpText"
+                                                   Text="Detectando dirección..."
+                                                   FontSize="25" FontWeight="Bold"
+                                                   Foreground="#172B4D"
+                                                   Margin="0,7,0,12"/>
+                                        <TextBlock Text="Puerto" Foreground="Gray"
+                                                   FontSize="12"/>
+                                        <TextBlock x:Name="AndroidPortText"
+                                                   Text="47825" FontSize="18"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#172B4D"
+                                                   Margin="0,3,0,12"/>
+                                        <TextBlock Text="PIN DE EMPAREJAMIENTO"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   Foreground="#1769D2"/>
+                                        <TextBlock x:Name="AndroidPinText"
+                                                   Text="------" FontSize="34"
+                                                   FontWeight="Bold"
+                                                   Foreground="#1769D2"
+                                                   Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="White" BorderBrush="#D7E6FA"
+                                        BorderThickness="1" CornerRadius="10"
+                                        Padding="20">
+                                    <StackPanel>
+                                        <TextBlock Text="ESTADO DE CONEXIÓN"
+                                                   FontSize="12" FontWeight="Bold"
+                                                   Foreground="#1769D2"/>
+                                        <TextBlock x:Name="AndroidStatusText"
+                                                   Text="Iniciando servidor..."
+                                                   FontSize="18" FontWeight="Bold"
+                                                   Foreground="#B26A00"
+                                                   Margin="0,8,0,10"/>
+                                        <TextBlock x:Name="AndroidDetailText"
+                                                   Text="Esperando disponibilidad de la red."
+                                                   FontSize="13" Foreground="#52647A"
+                                                   TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="Activa el punto de acceso Wi-Fi del teléfono y conecta esta computadora a esa misma red. No necesitas Internet."
+                                           FontSize="13" Foreground="Gray"
+                                           TextWrapping="Wrap" TextAlignment="Center"
+                                           Margin="0,18,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
                 </TabItem>
 
             </TabControl>

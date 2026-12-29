@@ -18,6 +18,7 @@ namespace BibliaTV.Windows
         private int _currentChapter = 1;
         private int _currentVerseIndex = 0;
         private ProjectionWindow _projectionWindow;
+        private ServidorLocal _servidorLocal;
         private List<BibliaItem> _currentVerses = new List<BibliaItem>();
         private List<Border> _verseContainers = new List<Border>();
         private BibliaLibro _activeBook = null;
@@ -79,6 +80,50 @@ namespace BibliaTV.Windows
             catch (Exception ex)
             {
                 MessageBox.Show("No se pudo cargar la Biblia.\n\n" + ex.Message, "BibliaTV", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            IniciarServidorAndroid();
+        }
+
+
+        private void IniciarServidorAndroid()
+        {
+            try
+            {
+                _servidorLocal = new ServidorLocal();
+
+                _servidorLocal.EstadoCambiado += estado =>
+                {
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        AndroidStatusText.Text = estado;
+                        AndroidStatusText.Foreground =
+                            estado == "Conectado" ? Brushes.Green :
+                            estado.StartsWith("Error") ? Brushes.Red :
+                            new SolidColorBrush(Color.FromRgb(178, 106, 0));
+                    }));
+                };
+
+                _servidorLocal.InformacionDisponible += (ip, puerto, pin) =>
+                {
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        AndroidIpText.Text = ip;
+                        AndroidPortText.Text = puerto;
+                        AndroidPinText.Text = pin;
+                        AndroidDetailText.Text =
+                            "Introduce estos datos en el teléfono para emparejarlo.";
+                    }));
+                };
+
+                _servidorLocal.Iniciar();
+                AndroidDetailText.Text =
+                    "Servidor preparado. Conecta el teléfono a la misma red Wi-Fi.";
+            }
+            catch (Exception ex)
+            {
+                AndroidStatusText.Text = "Error al iniciar";
+                AndroidStatusText.Foreground = Brushes.Red;
+                AndroidDetailText.Text = ex.Message;
             }
         }
 
@@ -709,6 +754,9 @@ namespace BibliaTV.Windows
 
         private void MainWindow_Closed(object sender, EventArgs e)
         {
+            if (_servidorLocal != null)
+                _servidorLocal.Detener();
+
             Microsoft.Win32.SystemEvents.DisplaySettingsChanged -= MainWindow_DisplaySettingsChanged;
         }
 
