@@ -75,7 +75,7 @@ fun PantallaProyeccion(
 
     val scope = rememberCoroutineScope()
 
-    DisposableEffect(conectado) {
+    DisposableEffect(Unit) {
         onDispose {
             try { conectado?.close() } catch (_: Exception) { }
         }
