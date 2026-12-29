@@ -96,10 +96,20 @@ namespace BibliaTV.Windows
                     Dispatcher.BeginInvoke(new Action(() =>
                     {
                         AndroidStatusText.Text = estado;
+
+                        bool androidConectado = estado == "Android conectado";
+
                         AndroidStatusText.Foreground =
-                            estado == "Conectado" ? Brushes.Green :
+                            androidConectado ? Brushes.Green :
                             estado.StartsWith("Error") ? Brushes.Red :
                             new SolidColorBrush(Color.FromRgb(178, 106, 0));
+
+                        if (androidConectado)
+                            AndroidDetailText.Text =
+                                "Teléfono Android emparejado correctamente. Conexión activa.";
+                        else if (estado == "Esperando conexión")
+                            AndroidDetailText.Text =
+                                "Servidor preparado. Esperando que se conecte un teléfono Android.";
                     }));
                 };
 

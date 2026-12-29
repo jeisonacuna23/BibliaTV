@@ -1,5 +1,6 @@
 package com.tv.biblia.ui
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -53,9 +55,20 @@ import java.nio.charset.StandardCharsets
 fun PantallaProyeccion(
     onBack: () -> Unit
 ) {
-    var direccion by remember { mutableStateOf("") }
-    var puerto by remember { mutableStateOf("47825") }
-    var pin by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val preferencias = remember(context) {
+        context.getSharedPreferences("biblia_tv_proyeccion", Context.MODE_PRIVATE)
+    }
+
+    var direccion by remember(preferencias) {
+        mutableStateOf(preferencias.getString("direccion", "") ?: "")
+    }
+    var puerto by remember(preferencias) {
+        mutableStateOf(preferencias.getString("puerto", "47825") ?: "47825")
+    }
+    var pin by remember(preferencias) {
+        mutableStateOf(preferencias.getString("pin", "") ?: "")
+    }
     var estado by remember { mutableStateOf("Sin conexión") }
     var conectando by remember { mutableStateOf(false) }
     var conectado by remember { mutableStateOf<Socket?>(null) }
@@ -117,7 +130,10 @@ fun PantallaProyeccion(
 
             OutlinedTextField(
                 value = direccion,
-                onValueChange = { direccion = it.trim() },
+                onValueChange = {
+                    direccion = it.trim()
+                    preferencias.edit().putString("direccion", direccion).apply()
+                },
                 label = { Text("Dirección IP de la computadora") },
                 placeholder = { Text("Ej. 192.168.43.120") },
                 singleLine = true,
@@ -127,7 +143,10 @@ fun PantallaProyeccion(
 
             OutlinedTextField(
                 value = puerto,
-                onValueChange = { puerto = it.filter(Char::isDigit).take(5) },
+                onValueChange = {
+                    puerto = it.filter(Char::isDigit).take(5)
+                    preferencias.edit().putString("puerto", puerto).apply()
+                },
                 label = { Text("Puerto") },
                 singleLine = true,
                 enabled = conectado == null && !conectando,
@@ -137,7 +156,10 @@ fun PantallaProyeccion(
 
             OutlinedTextField(
                 value = pin,
-                onValueChange = { pin = it.filter(Char::isDigit).take(6) },
+                onValueChange = {
+                    pin = it.filter(Char::isDigit).take(6)
+                    preferencias.edit().putString("pin", pin).apply()
+                },
                 label = { Text("PIN de emparejamiento") },
                 placeholder = { Text("Seis dígitos") },
                 singleLine = true,

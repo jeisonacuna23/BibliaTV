@@ -127,7 +127,7 @@ namespace BibliaTV.Windows
                 await escritor.WriteLineAsync("OK|CONECTADO");
 
                 Action<string> estado = EstadoCambiado;
-                if (estado != null) estado("Conectado");
+                if (estado != null) estado("Android conectado");
 
                 while (_activo)
                 {
