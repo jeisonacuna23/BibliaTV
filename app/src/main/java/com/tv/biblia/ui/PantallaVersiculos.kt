@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Image
@@ -35,6 +36,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -86,6 +88,7 @@ fun PantallaVersiculos(
     val context = LocalContext.current
     val items = libro.chapters.getOrNull(numeroCapitulo - 1).orEmpty()
     val clipboard = LocalClipboardManager.current
+    val proyeccionConectada by ProyeccionManager.conectado.collectAsState()
     val listaState = rememberLazyListState()
 
     val indiceLibro = libros.indexOfFirst { it.usfm == libro.usfm }
@@ -281,6 +284,29 @@ fun PantallaVersiculos(
                         }
 
                         if (seleccionados.isNotEmpty()) {
+                            IconButton(
+                                enabled = proyeccionConectada,
+                                onClick = {
+                                    val referencia = "${libro.human} $numeroCapitulo:${seleccionados.sorted().joinToString(",")}"
+                                    val textoProyeccion = items
+                                        .filter {
+                                            it.esVersiculo &&
+                                            it.numeroVersiculo?.let { numero -> numero in seleccionados } == true
+                                        }
+                                        .joinToString("\n\n") { it.texto }
+
+                                    ProyeccionManager.proyectarVersiculo(
+                                        referencia,
+                                        textoProyeccion
+                                    )
+                                }
+                            ) {
+                                Icon(
+                                    Icons.Default.Cast,
+                                    contentDescription = "Proyectar versículos"
+                                )
+                            }
+
                             IconButton(
                                 onClick = {
                                     clipboard.setText(

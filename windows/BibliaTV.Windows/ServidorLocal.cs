@@ -20,6 +20,7 @@ namespace BibliaTV.Windows
 
         public event Action<string> EstadoCambiado;
         public event Action<string, string, string> InformacionDisponible;
+        public event Action<string, string> VersiculoRecibido;
 
         public void Iniciar()
         {
@@ -138,6 +139,39 @@ namespace BibliaTV.Windows
                         await escritor.WriteLineAsync("PONG");
                     else if (mensaje.Trim() == "READY")
                         await escritor.WriteLineAsync("OK|LISTO");
+
+                    else if (mensaje.StartsWith("VERSE|", StringComparison.Ordinal))
+                    {
+                        string[] partes = mensaje.Split('|');
+
+                        if (partes.Length == 3)
+                        {
+                            try
+                            {
+                                string referencia = Encoding.UTF8.GetString(
+                                    Convert.FromBase64String(partes[1])
+                                );
+
+                                string texto = Encoding.UTF8.GetString(
+                                    Convert.FromBase64String(partes[2])
+                                );
+
+                                if (!string.IsNullOrWhiteSpace(referencia) &&
+                                    !string.IsNullOrWhiteSpace(texto))
+                                {
+                                    Action<string, string> evento = VersiculoRecibido;
+                                    if (evento != null)
+                                        evento(referencia, texto);
+                                }
+                            }
+                            catch (FormatException)
+                            {
+                                Action<string> estadoError = EstadoCambiado;
+                                if (estadoError != null)
+                                    estadoError("Error: mensaje de proyección no válido.");
+                            }
+                        }
+                    }
                 }
             }
         }

@@ -125,6 +125,17 @@ namespace BibliaTV.Windows
                     }));
                 };
 
+                _servidorLocal.VersiculoRecibido += (referencia, texto) =>
+                {
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        OpenProjectionWindow();
+
+                        if (_projectionWindow != null && _projectionWindow.IsLoaded)
+                            _projectionWindow.UpdateVerse(texto, referencia);
+                    }));
+                };
+
                 _servidorLocal.Iniciar();
                 AndroidDetailText.Text =
                     "Servidor preparado. Conecta el teléfono a la misma red Wi-Fi.";

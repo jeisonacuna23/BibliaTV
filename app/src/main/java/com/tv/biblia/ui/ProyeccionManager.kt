@@ -1,5 +1,6 @@
 package com.tv.biblia.ui
 
+import android.util.Base64
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +38,11 @@ object ProyeccionManager {
     @Volatile
     private var socketActual: Socket? = null
 
+    @Volatile
+    private var escritorActual: BufferedWriter? = null
+
+    private val escrituraLock = Any()
+
     private var trabajo: Job? = null
 
     @Synchronized
@@ -59,6 +65,10 @@ object ProyeccionManager {
         _activa.value = false
         _conectado.value = false
 
+        synchronized(escrituraLock) {
+            escritorActual = null
+        }
+
         try {
             socketActual?.close()
         } catch (_: Exception) {
@@ -70,6 +80,38 @@ object ProyeccionManager {
         _estado.value = "Desconectado"
     }
 
+    fun proyectarVersiculo(referencia: String, texto: String): Boolean {
+        if (!_conectado.value || !activo) return false
+
+        val escritor = escritorActual ?: return false
+
+        val referenciaCodificada = Base64.encodeToString(
+            referencia.toByteArray(StandardCharsets.UTF_8),
+            Base64.NO_WRAP
+        )
+
+        val textoCodificado = Base64.encodeToString(
+            texto.toByteArray(StandardCharsets.UTF_8),
+            Base64.NO_WRAP
+        )
+
+        return try {
+            synchronized(escrituraLock) {
+                if (escritorActual !== escritor || !_conectado.value) {
+                    false
+                } else {
+                    escritor.write(
+                        "VERSE|$referenciaCodificada|$textoCodificado\r\n"
+                    )
+                    escritor.flush()
+                    true
+                }
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private suspend fun mantenerConexion(
         direccion: String,
         puerto: Int,
@@ -79,6 +121,7 @@ object ProyeccionManager {
 
         while (activo) {
             var socket: Socket? = null
+            var escritor: BufferedWriter? = null
 
             try {
                 _estado.value = if (primerIntento) {
@@ -104,12 +147,13 @@ object ProyeccionManager {
                     )
                 )
 
-                val escritor = BufferedWriter(
+                val nuevoEscritor = BufferedWriter(
                     OutputStreamWriter(
                         socket.getOutputStream(),
                         StandardCharsets.UTF_8
                     )
                 )
+                escritor = nuevoEscritor
 
                 val saludo = lector.readLine()
 
@@ -117,8 +161,8 @@ object ProyeccionManager {
                     throw IOException("Respuesta inesperada de BibliaTV.")
                 }
 
-                escritor.write("PAIR|$pin\r\n")
-                escritor.flush()
+                nuevoEscritor.write("PAIR|$pin\r\n")
+                nuevoEscritor.flush()
 
                 val respuesta = lector.readLine()
 
@@ -133,12 +177,22 @@ object ProyeccionManager {
                     throw IOException("La computadora rechazó la conexión.")
                 }
 
+                synchronized(escrituraLock) {
+                    escritorActual = nuevoEscritor
+                }
+
                 _conectado.value = true
                 _estado.value = "Conectado correctamente con BibliaTV."
 
                 while (activo) {
-                    escritor.write("PING\r\n")
-                    escritor.flush()
+                    synchronized(escrituraLock) {
+                        if (escritorActual !== nuevoEscritor) {
+                            throw IOException("La conexión ya no está disponible.")
+                        }
+
+                        nuevoEscritor.write("PING\r\n")
+                        nuevoEscritor.flush()
+                    }
 
                     val respuestaPing = lector.readLine()
 
@@ -151,7 +205,7 @@ object ProyeccionManager {
 
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _conectado.value = false
 
                 if (activo) {
@@ -159,6 +213,12 @@ object ProyeccionManager {
                     delay(3000)
                 }
             } finally {
+                synchronized(escrituraLock) {
+                    if (escritorActual === escritor) {
+                        escritorActual = null
+                    }
+                }
+
                 try {
                     socket?.close()
                 } catch (_: Exception) {
